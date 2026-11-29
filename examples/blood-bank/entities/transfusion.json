@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "entity": "Transfusion",
+  "label": "Blood Issue & Transfusion Voucher",
+  "module": "blood_bank",
+  "table_name": "transfusions",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "issue_id", "label": "Issue Voucher ID", "type": "string", "required": true, "unique": true },
+    { "key": "blood_request_id", "label": "Blood Request ID", "type": "string", "required": true },
+    { "key": "blood_bag_id", "label": "Blood Bag Number", "type": "string", "required": true },
+    { "key": "recipient_id", "label": "Recipient ID", "type": "string", "required": true },
+    { "key": "issue_date", "label": "Issue Timestamp", "type": "datetime", "required": true },
+    { "key": "component_type", "label": "Component Type", "type": "string", "required": true },
+    { "key": "units_issued", "label": "Units Issued", "type": "number", "default": 1 },
+    { "key": "receipt_no", "label": "Receipt Number", "type": "string", "required": true },
+    { "key": "issued_by", "label": "Issued By Staff", "type": "string", "required": true },
+    { "key": "received_by", "label": "Received By Hospital Staff", "type": "string", "required": true },
+    { "key": "transfusion_status", "label": "Transfusion Status", "type": "select", "options": ["Issued", "Transfused_Uneventful", "Adverse_Reaction", "Returned_Unopened"], "default": "Issued", "allow_on_submit": true },
+    { "key": "reaction_notes", "label": "Adverse Reaction / Clinical Notes", "type": "text", "allow_on_submit": true },
+    { "key": "total_amount", "label": "Total Amount (INR)", "type": "decimal", "required": true }
+  ]
+}

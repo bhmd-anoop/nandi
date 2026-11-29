@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "entity": "Donor",
+  "label": "Blood Donor",
+  "module": "blood_bank",
+  "table_name": "donors",
+  "fields": [
+    { "key": "donor_id", "label": "Donor ID", "type": "string", "required": true, "unique": true },
+    { "key": "full_name", "label": "Full Name", "type": "string", "required": true, "pii": true },
+    { "key": "date_of_birth", "label": "Date of Birth", "type": "date", "required": true, "pii": true },
+    { "key": "gender", "label": "Gender", "type": "select", "options": ["Male", "Female", "Other"], "required": true },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Bombay"], "required": true },
+    { "key": "mobile_number", "label": "Mobile Number", "type": "phone", "required": true, "pii": true, "unique": true },
+    { "key": "email_address", "label": "Email Address", "type": "email", "pii": true },
+    { "key": "address", "label": "Address", "type": "text", "pii": true },
+    { "key": "weight", "label": "Weight (kg)", "type": "decimal", "required": true, "min": 45 },
+    { "key": "hemoglobin", "label": "Hemoglobin (g/dL)", "type": "decimal", "required": true, "min": 12.5 },
+    { "key": "blood_pressure", "label": "Blood Pressure", "type": "string", "required": true },
+    { "key": "pulse", "label": "Pulse Rate (bpm)", "type": "number", "default": 72 },
+    { "key": "temperature", "label": "Temperature (°F)", "type": "decimal", "default": 98.4 },
+    { "key": "last_donation_date", "label": "Last Donation Date", "type": "date" },
+    { "key": "next_eligible_date", "label": "Next Eligible Date", "type": "date" },
+    { "key": "total_donations", "label": "Total Donations", "type": "number", "default": 0 },
+    { "key": "overall_reactive_status", "label": "TTI Reactive Status", "type": "select", "options": ["Non-Reactive", "Reactive", "Pending", "Gray Zone"], "default": "Non-Reactive" },
+    { "key": "status", "label": "Donor Status", "type": "select", "options": ["Available", "Cooling Period", "Restricted", "Permanent Deferral"], "default": "Available" },
+    { "key": "deferral_reason", "label": "Deferral Reason", "type": "text" }
+  ]
+}

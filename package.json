@@ -1,0 +1,111 @@
+{
+  "name": "nandi",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "description": "Metadata-driven TypeScript framework for regulated, audit-heavy apps, with DocStatus workflows, a hash-chained audit log, and India-first integrations.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bhmd-anoop/nandi.git"
+  },
+  "bugs": "https://github.com/bhmd-anoop/nandi/issues",
+  "homepage": "https://github.com/bhmd-anoop/nandi#readme",
+  "keywords": [
+    "typescript",
+    "framework",
+    "audit-log",
+    "rbac",
+    "healthcare",
+    "india",
+    "mcp"
+  ],
+  "files": [
+    "dist",
+    "schema",
+    "config",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "dist/core/index.js",
+  "types": "dist/core/index.d.ts",
+  "bin": {
+    "nandi": "dist/core/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js",
+      "default": "./dist/core/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch core/index.ts",
+    "start": "node dist/core/index.js",
+    "docs": "node scripts/serve-docs.js",
+    "build": "tsc",
+    "test": "npm run test:all",
+    "test:diag": "tsx tests/diagnostics.test.ts",
+    "test:sandbox": "tsx tests/entity-sandbox.test.ts",
+    "test:version": "tsx tests/version-shift.test.ts",
+    "test:soft-delete": "tsx tests/soft-delete.test.ts",
+    "test:tx": "tsx tests/transactions-and-locking.test.ts",
+    "test:config": "tsx tests/config-engine.test.ts",
+    "test:storage": "tsx tests/storage-factory.test.ts",
+    "test:metamodel": "tsx tests/entity-metamodel.test.ts",
+    "test:api": "tsx tests/auto-api.test.ts",
+    "test:auth": "tsx tests/auth-and-rbac.test.ts",
+    "test:logic": "tsx tests/business-logic.test.ts",
+    "test:workflow": "tsx tests/workflow-engine.test.ts",
+    "test:jobs": "tsx tests/jobs-and-cron.test.ts",
+    "test:audit": "tsx tests/audit-and-data.test.ts",
+    "test:realtime": "tsx tests/realtime-search-notifs.test.ts",
+    "test:ui": "tsx tests/admin-console.test.ts",
+    "test:tenancy": "tsx tests/tenancy-and-i18n.test.ts",
+    "test:cli": "tsx tests/cli-and-devops.test.ts",
+    "test:files": "tsx tests/files-and-attachments.test.ts",
+    "test:print": "tsx tests/print-formats.test.ts",
+    "test:reports": "tsx tests/reports-engine.test.ts",
+    "test:mcp": "tsx tests/mcp-server.test.ts",
+    "test:mysql": "tsx tests/mysql-adapter.test.ts",
+    "test:prod": "tsx tests/production-readiness.test.ts",
+    "test:math": "tsx tests/decimal-math.test.ts",
+    "test:resilience": "tsx tests/core-resilience.test.ts",
+    "test:mutation": "tsx tests/mutation-checks.test.ts",
+    "test:blood-bank": "tsx tests/blood-bank-lifecycle.test.ts",
+    "test:outbox": "tsx tests/outbox-relay-kill.test.ts",
+    "test:visual-builder": "tsx tests/visual-schema-builder.test.ts",
+    "test:wizard": "tsx tests/wizard.test.ts",
+    "test:enterprise": "tsx tests/enterprise-features.test.ts",
+    "test:db-switcher": "tsx tests/database-switcher.test.ts",
+    "test:security": "tsx tests/security-adversarial.test.ts",
+    "test:postgres": "tsx tests/postgres-concurrency.test.ts",
+    "test:mutation:run": "tsx scripts/run-mutation-tests.ts",
+    "test:all": "tsx tests/vertical-slice.test.ts && tsx tests/production-readiness.test.ts && tsx tests/decimal-math.test.ts && tsx tests/core-resilience.test.ts && tsx tests/blood-bank-lifecycle.test.ts && tsx tests/outbox-relay-kill.test.ts && tsx tests/files-and-attachments.test.ts && tsx tests/print-formats.test.ts && tsx tests/reports-engine.test.ts && tsx tests/mcp-server.test.ts && tsx tests/mysql-adapter.test.ts && tsx tests/visual-schema-builder.test.ts && tsx tests/jobs-and-cron.test.ts && tsx tests/realtime-search-notifs.test.ts && tsx tests/wizard.test.ts && tsx tests/enterprise-features.test.ts && tsx tests/database-switcher.test.ts && tsx tests/security-adversarial.test.ts",
+    "validate": "tsx core/cli/validate.ts",
+    "benchmark:1m": "tsx tests/streaming-1m.benchmark.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "peerDependencies": {
+    "pg": "^8.0.0",
+    "mysql2": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

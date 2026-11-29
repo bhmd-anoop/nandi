@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entity": "Recipient",
+  "label": "Patient / Recipient",
+  "module": "blood_bank",
+  "table_name": "recipients",
+  "fields": [
+    { "key": "recipient_id", "label": "Recipient ID", "type": "string", "required": true, "unique": true },
+    { "key": "patient_id", "label": "Hospital UHID / IPD No", "type": "string", "required": true },
+    { "key": "full_name", "label": "Patient Full Name", "type": "string", "required": true, "pii": true },
+    { "key": "date_of_birth", "label": "Date of Birth", "type": "date", "pii": true },
+    { "key": "gender", "label": "Gender", "type": "select", "options": ["Male", "Female", "Other"], "required": true },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Bombay"], "required": true },
+    { "key": "hospital_name", "label": "Hospital / Nursing Home", "type": "string", "required": true },
+    { "key": "ward_bed_no", "label": "Ward / Bed No", "type": "string" },
+    { "key": "requesting_doctor", "label": "Requesting Doctor", "type": "string", "required": true },
+    { "key": "reason_for_transfusion", "label": "Clinical Indication / Diagnosis", "type": "text" }
+  ]
+}

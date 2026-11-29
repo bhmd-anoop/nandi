@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entity": "BloodComponent",
+  "label": "Blood Component Unit",
+  "module": "blood_bank",
+  "table_name": "blood_components",
+  "fields": [
+    { "key": "component_no", "label": "Component DIN", "type": "string", "required": true, "unique": true },
+    { "key": "donation_id", "label": "Donation", "type": "relation", "relation": { "target_entity": "Donation", "type": "many_to_one" }, "required": true },
+    { "key": "component_type", "label": "Component Type", "type": "select", "options": ["PRBC", "FFP", "Platelet_Concentrate", "Cryoprecipitate"], "required": true },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "required": true },
+    { "key": "volume_ml", "label": "Volume (mL)", "type": "number", "required": true },
+    { "key": "storage_location", "label": "Storage Location", "type": "string", "required": true },
+    { "key": "collected_date", "label": "Collection Date", "type": "date", "required": true },
+    { "key": "expires_at", "label": "Expiry Timestamp", "type": "datetime", "required": true },
+    { "key": "status", "label": "Component Status", "type": "select", "options": ["Quarantined", "Available", "Reserved", "Issued", "Discarded"], "default": "Quarantined" },
+    { "key": "processing_fee", "label": "Standard Processing Fee (INR)", "type": "decimal", "required": true }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "entity": "CrossMatch",
+  "label": "Compatibility Cross Match",
+  "module": "blood_bank",
+  "table_name": "cross_matches",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "crossmatch_id", "label": "Crossmatch ID", "type": "string", "required": true, "unique": true },
+    { "key": "blood_request_id", "label": "Blood Request ID", "type": "string", "required": true },
+    { "key": "blood_bag_id", "label": "Blood Bag Number", "type": "string", "required": true },
+    { "key": "recipient_id", "label": "Recipient ID", "type": "string", "required": true },
+    { "key": "test_method", "label": "Test Method", "type": "select", "options": ["Gel Card Coombs", "Tube AHG", "Saline Immediate Spin"], "default": "Gel Card Coombs" },
+    { "key": "major_crossmatch", "label": "Major Crossmatch", "type": "select", "options": ["Compatible", "Incompatible"], "required": true },
+    { "key": "minor_crossmatch", "label": "Minor Crossmatch", "type": "select", "options": ["Compatible", "Incompatible"], "required": true },
+    { "key": "result", "label": "Overall Compatibility", "type": "select", "options": ["Compatible", "Incompatible"], "required": true },
+    { "key": "crossmatch_date", "label": "Crossmatch Date", "type": "date", "required": true },
+    { "key": "expiry_reservation", "label": "Reservation Expiry", "type": "datetime", "required": true },
+    { "key": "technician_name", "label": "Technician", "type": "string", "required": true },
+    { "key": "status", "label": "Status", "type": "select", "options": ["Reserved", "Issued", "Expired_Released", "Cancelled"], "default": "Reserved", "allow_on_submit": true }
+  ]
+}

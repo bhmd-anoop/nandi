@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "entity": "BloodRequest",
+  "label": "Blood Requisition",
+  "module": "blood_bank",
+  "table_name": "blood_requests",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "request_id", "label": "Requisition ID", "type": "string", "required": true, "unique": true },
+    { "key": "recipient_id", "label": "Recipient ID", "type": "string", "required": true },
+    { "key": "patient_name", "label": "Patient Name", "type": "string", "required": true },
+    { "key": "patient_uhid", "label": "Hospital UHID", "type": "string", "required": true },
+    { "key": "blood_group", "label": "Required Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Bombay"], "required": true },
+    { "key": "component_type", "label": "Component Type", "type": "select", "options": ["Whole Blood", "PRBC", "FFP", "Platelets", "Cryoprecipitate"], "required": true },
+    { "key": "units_requested", "label": "Units Requested", "type": "number", "required": true, "min": 1 },
+    { "key": "units_allocated", "label": "Units Allocated", "type": "number", "default": 0, "allow_on_submit": true },
+    { "key": "units_issued", "label": "Units Issued", "type": "number", "default": 0, "allow_on_submit": true },
+    { "key": "urgency", "label": "Clinical Urgency", "type": "select", "options": ["Emergency", "Urgent", "Routine", "Elective Surgery"], "default": "Routine" },
+    { "key": "required_date", "label": "Required Date", "type": "date", "required": true },
+    { "key": "hospital_name", "label": "Hospital Name", "type": "string", "required": true },
+    { "key": "doctor_name", "label": "Requesting Doctor", "type": "string", "required": true },
+    { "key": "diagnosis", "label": "Clinical Diagnosis", "type": "text" },
+    { "key": "status", "label": "Requisition Status", "type": "select", "options": ["Pending", "Crossmatched", "Partially Issued", "Completed", "Cancelled"], "default": "Pending", "allow_on_submit": true }
+  ]
+}

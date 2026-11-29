@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entity": "Donor",
+  "label": "Blood Donor",
+  "module": "blood_bank",
+  "table_name": "donors",
+  "fields": [
+    { "key": "donor_code", "label": "Donor ID", "type": "string", "required": true, "unique": true },
+    { "key": "full_name", "label": "Full Name", "type": "string", "required": true, "pii": true },
+    { "key": "phone", "label": "Phone Number", "type": "phone", "required": true, "pii": true, "unique": true },
+    { "key": "email", "label": "Email", "type": "email", "pii": true },
+    { "key": "gender", "label": "Gender", "type": "select", "options": ["Male", "Female", "Other"], "required": true },
+    { "key": "date_of_birth", "label": "Date of Birth", "type": "date", "required": true },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "required": true },
+    { "key": "weight_kg", "label": "Weight (kg)", "type": "number", "min": 45 },
+    { "key": "status", "label": "Donor Status", "type": "select", "options": ["Eligible", "Temporarily_Deferred", "Permanently_Deferred"], "default": "Eligible" },
+    { "key": "deferral_reason", "label": "Deferral Reason", "type": "text", "required_if": "status !== 'Eligible'" }
+  ]
+}

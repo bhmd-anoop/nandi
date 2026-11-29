@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entity": "EmptyBagTransaction",
+  "label": "Empty Bag Stock Transaction",
+  "module": "blood_bank",
+  "table_name": "empty_bag_transactions",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "transaction_id", "label": "Transaction ID", "type": "string", "required": true, "unique": true },
+    { "key": "bag_type", "label": "Bag Type", "type": "select", "options": ["SB", "DB", "TB", "QB"], "required": true },
+    { "key": "lot_number", "label": "Lot Number", "type": "string", "required": true },
+    { "key": "transaction_type", "label": "Transaction Type", "type": "select", "options": ["Inward Stock", "Donation Consumed", "Sterility Sample", "Damaged Discard"], "required": true },
+    { "key": "quantity", "label": "Quantity", "type": "number", "required": true },
+    { "key": "transaction_date", "label": "Transaction Date", "type": "date", "required": true },
+    { "key": "reference_info", "label": "Reference Info", "type": "string" },
+    { "key": "remarks", "label": "Remarks", "type": "text", "allow_on_submit": true }
+  ]
+}

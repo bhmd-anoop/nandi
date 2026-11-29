@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entity": "BloodIssue",
+  "label": "Blood Issue Voucher",
+  "module": "blood_bank",
+  "table_name": "blood_issues",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "issue_no", "label": "Issue Voucher No", "type": "string", "required": true, "unique": true },
+    { "key": "patient_name", "label": "Patient Full Name", "type": "string", "required": true, "pii": true },
+    { "key": "hospital_name", "label": "Receiving Hospital", "type": "string", "required": true },
+    { "key": "component_id", "label": "Component Unit", "type": "relation", "relation": { "target_entity": "BloodComponent", "type": "many_to_one" }, "required": true },
+    { "key": "crossmatch_compatible", "label": "Crossmatch Compatible", "type": "boolean", "required": true },
+    { "key": "fee_charged", "label": "Fee Charged (INR)", "type": "decimal", "required": true },
+    { "key": "issued_at", "label": "Issued Timestamp", "type": "datetime", "required": true },
+    { "key": "transfusion_remarks", "label": "Transfusion / Clinical Remarks", "type": "text", "allow_on_submit": true }
+  ]
+}

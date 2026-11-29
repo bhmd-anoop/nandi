@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entity": "ScreeningTest",
+  "label": "Infectious Disease Screening Test",
+  "module": "blood_bank",
+  "table_name": "screening_tests",
+  "fields": [
+    { "key": "test_no", "label": "Test Ref", "type": "string", "required": true, "unique": true },
+    { "key": "donation_id", "label": "Donation", "type": "relation", "relation": { "target_entity": "Donation", "type": "many_to_one" }, "required": true },
+    { "key": "hiv", "label": "HIV 1/2 ELISA", "type": "select", "options": ["Non-Reactive", "Reactive"], "default": "Non-Reactive" },
+    { "key": "hbv", "label": "Hepatitis B Surface Antigen", "type": "select", "options": ["Non-Reactive", "Reactive"], "default": "Non-Reactive" },
+    { "key": "hcv", "label": "Hepatitis C Antibody", "type": "select", "options": ["Non-Reactive", "Reactive"], "default": "Non-Reactive" },
+    { "key": "syphilis", "label": "Syphilis (VDRL/RPR)", "type": "select", "options": ["Non-Reactive", "Reactive"], "default": "Non-Reactive" },
+    { "key": "malaria", "label": "Malaria Antigen", "type": "select", "options": ["Non-Reactive", "Reactive"], "default": "Non-Reactive" },
+    { "key": "overall_result", "label": "Overall Result", "type": "select", "options": ["Passed", "Failed"], "required": true },
+    { "key": "tested_at", "label": "Test Timestamp", "type": "datetime", "required": true }
+  ]
+}

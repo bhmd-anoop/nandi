@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entities & UI — NANDI Framework</title>
+  <meta name="description" content="NANDI Framework Entities & UI — Entity Metamodels, Visual Builder, Studio Console, DocStatus lifecycle, Workflow State Machine, NandiDecimal.">
+  <link rel="stylesheet" href="/app.css">
+  <style id="inlined-app-styles">/* ==========================================================================
+   NANDI FRAMEWORK — MODERN DOCUMENTATION DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Light Theme Palette */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --border: #e2e8f0;
+  --border-focus: #3b82f6;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  
+  /* Brand Accents */
+  --nandi-blue: #1e40af;
+  --nandi-blue-light: #3b82f6;
+  --nandi-kesari: #d97706; /* Amber Saffron Accent */
+  --nandi-kesari-light: #f59e0b;
+  --nandi-green: #10b981;
+  --nandi-red: #ef4444;
+
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --bg-code: #0f172a;
+  --sidebar-width: 290px;
+  --toc-width: 240px;
+  --header-height: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #090d16;
+  --bg-secondary: #0f172a;
+  --bg-card: #131d31;
+  --bg-sidebar: #0b1120;
+  --bg-glass: rgba(11, 17, 32, 0.88);
+  --border: #1e293b;
+  --border-focus: #60a5fa;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #0f172a;
+
+  --nandi-blue: #38bdf8;
+  --nandi-blue-light: #60a5fa;
+  --nandi-kesari: #f59e0b;
+  --nandi-kesari-light: #fbbf24;
+  --code-bg: #030712;
+  --code-text: #f1f5f9;
+  --bg-code: #030712;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   NAVIGATION HEADER (GLASSMORPHIC)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-devanagari {
+  font-weight: 600;
+  color: var(--nandi-kesari);
+  font-size: 0.95em;
+}
+
+.brand-version {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.1);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.header-center {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 2rem;
+}
+
+.search-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.search-button:hover {
+  border-color: var(--border-focus);
+  color: var(--text-secondary);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.search-keybind {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-toggle-btn, .github-btn {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.theme-toggle-btn:hover, .github-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--border-focus);
+}
+
+.menu-toggle-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   DOCUMENTATION LAYOUT
+   ========================================================================== */
+.docs-container {
+  display: flex;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Sidebar Navigation */
+.docs-sidebar {
+  width: var(--sidebar-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1.2rem;
+  background-color: var(--bg-sidebar);
+  flex-shrink: 0;
+}
+
+.sidebar-group {
+  margin-bottom: 1.75rem;
+}
+
+.sidebar-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+  padding-left: 0.5rem;
+}
+
+.sidebar-nav {
+  list-style: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+
+.sidebar-link:hover {
+  color: var(--text-primary);
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.sidebar-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  background-color: rgba(59, 130, 246, 0.12);
+  border-left: 3px solid var(--nandi-blue);
+}
+
+.nav-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.nav-badge.new {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--nandi-green);
+}
+
+.nav-badge.core {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--nandi-kesari);
+}
+
+/* Main Documentation Article */
+.docs-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 3.5rem 5rem 3.5rem;
+}
+
+/* Right Table of Contents */
+.docs-toc {
+  width: var(--toc-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  padding: 2rem 1.5rem 2rem 1rem;
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.toc-nav {
+  list-style: none;
+}
+
+.toc-link {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  transition: color 0.15s;
+  line-height: 1.4;
+}
+
+.toc-link:hover {
+  color: var(--text-primary);
+}
+
+.toc-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  padding-left: 0.4rem;
+  border-left: 2px solid var(--nandi-blue);
+}
+
+/* ==========================================================================
+   DOCUMENTATION TYPOGRAPHY & COMPONENTS
+   ========================================================================== */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.06) 0%, rgba(217, 119, 6, 0.06) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  margin-bottom: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero-text h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.hero-text .subtitle {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-image-wrapper {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.hero-logo-img {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  background: var(--bg-card);
+  padding: 8px;
+}
+
+.section-anchor {
+  margin-top: 3.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h3.sub-anchor {
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+ul, ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Callouts / Alerts */
+.callout {
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+  background-color: var(--bg-secondary);
+}
+
+.callout.note {
+  border-color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.06);
+}
+
+.callout.tip {
+  border-color: var(--nandi-green);
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.callout.warning {
+  border-color: var(--nandi-kesari);
+  background-color: rgba(217, 119, 6, 0.06);
+}
+
+.callout.important {
+  border-color: #8b5cf6;
+  background-color: rgba(139, 92, 246, 0.06);
+}
+
+.callout-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.callout.note .callout-title { color: var(--nandi-blue); }
+.callout.tip .callout-title { color: var(--nandi-green); }
+.callout.warning .callout-title { color: var(--nandi-kesari); }
+.callout.important .callout-title { color: #8b5cf6; }
+
+.callout p {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
+/* Code Blocks */
+.code-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.copy-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #cbd5e1;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copy-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+pre {
+  padding: 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--code-text);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.18em 0.4em;
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--nandi-blue);
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* Tables */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+/* Comparison Matrix Cards */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.comparison-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.comparison-card.nandi-card {
+  border-color: var(--nandi-blue);
+  background: linear-gradient(to bottom, rgba(59, 130, 246, 0.04), var(--bg-card));
+}
+
+.comparison-card h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   COMMAND PALETTE / SEARCH MODAL
+   ========================================================================== */
+.search-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+}
+
+.search-modal-backdrop.active {
+  display: flex;
+}
+
+.search-modal {
+  width: 100%;
+  max-width: 620px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-input-wrapper {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.search-results {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.search-item {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background 0.15s;
+}
+
+.search-item:hover, .search-item.highlighted {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.search-item-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.search-item-category {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .docs-toc {
+    display: none;
+  }
+  .docs-main {
+    padding: 2.5rem 2rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .menu-toggle-btn {
+    display: block;
+  }
+  .docs-sidebar {
+    display: none;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 80%;
+    max-width: 320px;
+    height: calc(100vh - var(--header-height));
+    z-index: 150;
+    box-shadow: var(--shadow-lg);
+  }
+  .docs-sidebar.open {
+    display: block;
+  }
+  .hero-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero-badges {
+    justify-content: center;
+  }
+  .header-center {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   CODEIGNITER USER GUIDE INSPIRED STYLING EXTENSIONS
+   ========================================================================== */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb-bar a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb-bar a:hover {
+  color: var(--nandi-blue);
+}
+
+.method-badge {
+  display: inline-block;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+}
+
+.type-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #10b981;
+}
+
+.page-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+  gap: 16px;
+}
+
+.page-nav-link {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  transition: all 0.15s ease;
+  min-width: 180px;
+}
+
+.page-nav-link:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-secondary);
+  transform: translateY(-1px);
+}
+
+.page-nav-dir {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.page-nav-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   DAY-1 PRODUCTIVITY CHEAT SHEET & ARCHITECTURE FLOW
+   ========================================================================== */
+.architecture-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.flow-step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.flow-step-card:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.flow-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nandi-blue);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-card h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.flow-step-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.flow-step-features li {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.flow-step-features li::before {
+  content: "✔";
+  color: #10b981;
+  font-weight: bold;
+}
+
+.day-one-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.day-one-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+}
+
+.day-one-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.day-one-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.day-one-card pre {
+  margin: 0.65rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.day-one-card pre code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #f1f5f9 !important;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  display: block;
+}
+
+.code-comment { color: #94a3b8 !important; font-style: italic; }
+.code-keyword { color: #c084fc !important; font-weight: 600; }
+.code-string  { color: #34d399 !important; }
+.code-number  { color: #fbbf24 !important; }
+.code-prop    { color: #93c5fd !important; }
+.code-fn      { color: #38bdf8 !important; }
+
+.day-one-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vs-badge-old {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vs-badge-new {
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+
+/* ── Multi-page extra styles ────────────────────────────────────────── */
+.topnav { display:flex; gap:0.25rem; align-items:center; }
+.topnav-link {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.topnav-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.topnav-link.active { background: rgba(59,130,246,0.1); color: var(--nandi-blue); font-weight:600; }
+
+/* Hero section for landing */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1445 100%);
+  color: #f8fafc;
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(59,130,246,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge-row { display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 14px; border-radius:9999px;
+  font-size:0.8rem; font-weight:600;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.06);
+  color:#e2e8f0;
+}
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: #94a3b8;
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+.hero-cta-row { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.hero-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem; font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.hero-btn-primary { background:#3b82f6; color:#fff; }
+.hero-btn-primary:hover { background:#2563eb; transform:translateY(-2px); box-shadow:0 8px 24px rgba(59,130,246,0.35); }
+.hero-btn-outline { background:rgba(255,255,255,0.06); color:#e2e8f0; border:1px solid rgba(255,255,255,0.2); }
+.hero-btn-outline:hover { background:rgba(255,255,255,0.12); transform:translateY(-2px); }
+
+/* Feature cards grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.feature-card:hover {
+  border-color: var(--nandi-blue-light);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.12);
+  transform: translateY(-3px);
+}
+.feature-card-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem;
+}
+.feature-card-title { font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+.feature-card-desc { font-size:0.875rem; color:var(--text-secondary); line-height:1.55; }
+.feature-card-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:auto; }
+.feature-card-tag {
+  font-size:0.72rem; font-weight:500; padding:2px 8px;
+  border-radius:4px; background:var(--bg-secondary);
+  color:var(--text-muted); border:1px solid var(--border);
+}
+
+/* Stats strip */
+.stats-strip {
+  display: flex;
+  gap: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.stat-item {
+  flex: 1;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--nandi-blue); letter-spacing:-0.04em; }
+.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top:2px; }
+
+/* Page hero (sub-pages) */
+.page-hero {
+  padding: 3.5rem 2.5rem 3rem;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.05) 0%, rgba(248, 250, 252, 0.95) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .page-hero {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.45) 100%);
+}
+.page-hero-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.page-hero-content { display: flex; flex-direction: column; gap: 0.75rem; }
+.page-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nandi-blue);
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+.page-hero-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.035em; color: var(--text-primary); line-height: 1.15; }
+.page-hero-subtitle { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.6; max-width: 680px; }
+.page-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.hero-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.hero-action-primary { background: var(--nandi-blue); color: #fff; }
+.hero-action-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.hero-action-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+.hero-action-secondary:hover { background: var(--bg-secondary); border-color: var(--nandi-blue); transform: translateY(-1px); }
+
+.hero-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+.hero-chapter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.hero-chapter-card:hover {
+  border-color: var(--nandi-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+  background: var(--bg-secondary);
+}
+.hero-chapter-card .num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--nandi-blue);
+  font-family: var(--font-mono);
+}
+.hero-chapter-card .title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.hero-chapter-card .desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .page-hero-container { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+/* Doc section */
+.doc-section { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+.doc-section:last-child { border-bottom: none; }
+.doc-section h2 { font-size:1.75rem; font-weight:800; letter-spacing:-0.025em; margin-bottom:1rem; color:var(--text-primary); }
+.doc-section h3 { font-size:1.2rem; font-weight:700; margin:1.5rem 0 0.75rem; color:var(--text-primary); }
+.doc-section h4 { font-size:1rem; font-weight:700; margin:1.25rem 0 0.5rem; color:var(--text-primary); }
+.doc-section p { color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section ul, .doc-section ol { padding-left:1.5rem; color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section li { margin-bottom:0.3rem; }
+.doc-section table { width:100%; border-collapse:collapse; }
+.doc-section th { text-align:left; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding:0.6rem 0.75rem; border-bottom:2px solid var(--border); background:var(--bg-secondary); }
+.doc-section td { padding:0.65rem 0.75rem; border-bottom:1px solid var(--border); font-size:0.9rem; vertical-align:top; }
+.doc-section tr:last-child td { border-bottom:none; }
+code { font-family:var(--font-mono); font-size:0.875em; background:var(--bg-secondary); padding:2px 6px; border-radius:4px; border:1px solid var(--border); color:var(--nandi-blue); }
+.ref-table { font-size:0.875rem; }
+.ref-table th, .ref-table td { padding:0.55rem 0.75rem; }
+.table-wrapper { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); margin:1rem 0; }
+
+/* Docs layout */
+.docs-layout { display:flex; min-height:calc(100vh - var(--header-height)); }
+.docs-sidebar {
+  width:var(--sidebar-width); flex-shrink:0;
+  background:var(--bg-sidebar); border-right:1px solid var(--border);
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 0;
+}
+.docs-main { flex:1; max-width:calc(100% - var(--sidebar-width) - var(--toc-width)); padding:0 2.5rem 4rem; min-width:0; }
+.docs-toc {
+  width:var(--toc-width); flex-shrink:0;
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 1rem;
+  border-left:1px solid var(--border);
+}
+.toc-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.75rem; padding:0 0.5rem; }
+.toc-link {
+  display:block; padding:0.3rem 0.5rem; font-size:0.83rem; color:var(--text-muted);
+  text-decoration:none; border-radius:4px; transition:all 0.15s; border-left:2px solid transparent; margin-bottom:2px;
+}
+.toc-link:hover { color:var(--text-primary); background:var(--bg-secondary); }
+.toc-link.active { color:var(--nandi-blue); border-left-color:var(--nandi-blue); background:rgba(59,130,246,0.05); }
+.toc-link.toc-h3 { padding-left:1.25rem; font-size:0.8rem; }
+.sidebar-group { margin-bottom:1.5rem; }
+.sidebar-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); padding:0 1.25rem; margin-bottom:0.5rem; }
+.sidebar-link {
+  display:flex; align-items:center; gap:8px;
+  padding:0.45rem 1.25rem; font-size:0.875rem; color:var(--text-secondary);
+  text-decoration:none; transition:all 0.15s; border-left:2px solid transparent;
+}
+.sidebar-link:hover { color:var(--text-primary); background:var(--bg-secondary); border-left-color:var(--border); }
+.sidebar-link.active { color:var(--nandi-blue); background:rgba(59,130,246,0.06); border-left-color:var(--nandi-blue); font-weight:600; }
+.sidebar-num { font-size:0.72rem; font-weight:700; color:var(--text-muted); min-width:20px; }
+
+@media (max-width:1024px) {
+  .docs-toc { display:none; }
+  .docs-main { max-width:100%; }
+}
+@media (max-width:768px) {
+  .docs-sidebar { display:none; }
+  .docs-sidebar.open { display:block; position:fixed; z-index:200; top:var(--header-height); left:0; bottom:0; box-shadow:var(--shadow-lg); }
+  .docs-main { padding:0 1rem 4rem; }
+  .topnav { display:none; }
+  .stats-strip { flex-wrap:wrap; }
+  .stat-item { min-width:120px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="brand-wrapper">
+    <img src="/assets/logo-light.jpg" class="brand-logo-img" id="brand-logo" alt="NANDI">
+    <div class="brand-text">
+      <span class="brand-title">NANDI <span class="brand-version">v2.0</span></span>
+      <span style="font-size:0.72rem;color:var(--text-muted);">Framework for TypeScript</span>
+    </div>
+  </a>
+  <div class="header-center">
+    <nav class="topnav"><a href="/" class="topnav-link">Home</a><a href="/getting-started" class="topnav-link">Getting Started</a><a href="/entities-ui" class="topnav-link active">Entities & UI</a><a href="/storage-security" class="topnav-link">Storage & Security</a><a href="/async-realtime" class="topnav-link">Async & Realtime</a><a href="/data-tools" class="topnav-link">Data & Tools</a><a href="/reports-ai" class="topnav-link">Reports & AI</a></nav>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle-btn" id="theme-toggle" title="Toggle theme">🌙</button>
+    <a href="http://localhost:8090/studio" target="_blank" class="github-btn">Studio ↗</a>
+    <button class="icon-btn" id="menu-toggle" title="Menu" style="display:none">☰</button>
+  </div>
+</header>
+
+
+<div class="page-hero">
+  <div class="page-hero-container">
+    <div class="page-hero-content">
+      <div class="page-hero-eyebrow">🏗️ CHAPTERS 06 – 11 · METAMODELS, UI & ENGINES</div>
+      <h1 class="page-hero-title">Entities, UI & Engines</h1>
+      <p class="page-hero-subtitle">Self-describing metamodels, visual schema builder at /builder, admin console at /studio, strict DocStatus immutability, role-gated state machines, NandiDecimal fixed-point math, pure TS barcode/QR, and unified payments.</p>
+      <div class="page-hero-actions">
+        <a href="#metamodels" class="hero-action-btn hero-action-primary">📐 Metamodels</a>
+        <a href="#builder" class="hero-action-btn hero-action-secondary">🛠️ Visual Builder</a>
+        <a href="#studio" class="hero-action-btn hero-action-secondary">📊 Studio Menus</a>
+        <a href="#workflow" class="hero-action-btn hero-action-secondary">🔄 Workflow Engine</a>
+        <a href="#decimal" class="hero-action-btn hero-action-secondary">🧮 NandiDecimal</a>
+        <a href="#barcode" class="hero-action-btn hero-action-secondary">🏷️ Barcode & QR</a>
+        <a href="#payments" class="hero-action-btn hero-action-secondary">💳 Payments Engine</a>
+      </div>
+    </div>
+    <div class="hero-chapter-grid">
+      <a href="#metamodels" class="hero-chapter-card">
+        <span class="num">06</span>
+        <span class="title">Metamodels</span>
+        <span class="desc">JSON & TS schema definitions, 20+ field types, UUID, validation</span>
+      </a>
+      <a href="#builder" class="hero-chapter-card">
+        <span class="num">07</span>
+        <span class="title">Visual Builder</span>
+        <span class="desc">Drag-and-drop entity designer at /builder with live SQL preview</span>
+      </a>
+      <a href="#studio" class="hero-chapter-card">
+        <span class="num">08</span>
+        <span class="title">Studio Console</span>
+        <span class="desc">Full admin console navigation, data grid, filters, and record views</span>
+      </a>
+      <a href="#docstatus" class="hero-chapter-card">
+        <span class="num">09</span>
+        <span class="title">DocStatus</span>
+        <span class="desc">Draft → Submitted → Cancelled immutable lifecycle management</span>
+      </a>
+      <a href="#workflow" class="hero-chapter-card">
+        <span class="num">10</span>
+        <span class="title">Workflow</span>
+        <span class="desc">Role-gated state transitions, conditions, and audit history</span>
+      </a>
+      <a href="#decimal" class="hero-chapter-card">
+        <span class="num">11</span>
+        <span class="title">NandiDecimal</span>
+        <span class="desc">Fixed-point math preventing float errors in money & clinical data</span>
+      </a>
+      <a href="#barcode" class="hero-chapter-card">
+        <span class="num">11A</span>
+        <span class="title">Barcode & QR Code</span>
+        <span class="desc">Pure TS ISO/IEC 18004 QR & Code-128 linear barcode vector generator</span>
+      </a>
+      <a href="#payments" class="hero-chapter-card">
+        <span class="num">11B</span>
+        <span class="title">Payments Engine</span>
+        <span class="desc">Razorpay, Cashfree, Stripe & Webhooks with order verification</span>
+      </a>
+    </div>
+  </div>
+</div>
+<div class="docs-layout">
+  
+<nav class="docs-sidebar" id="docs-sidebar">
+  <div class="sidebar-group">
+    <div class="sidebar-title">Entities & UI</div>
+    <a href="#metamodels" class="sidebar-link"><span class="sidebar-num">06</span> Entity Metamodels</a>
+    <a href="#builder" class="sidebar-link"><span class="sidebar-num">07</span> Visual Builder</a>
+    <a href="#studio" class="sidebar-link"><span class="sidebar-num">08</span> Studio Console</a>
+    <a href="#docstatus" class="sidebar-link"><span class="sidebar-num">09</span> DocStatus</a>
+    <a href="#workflow" class="sidebar-link"><span class="sidebar-num">10</span> Workflow</a>
+    <a href="#decimal" class="sidebar-link"><span class="sidebar-num">11</span> NandiDecimal</a>
+    <a href="#barcode" class="sidebar-link"><span class="sidebar-num">11A</span> Barcode & QR</a>
+    <a href="#payments" class="sidebar-link"><span class="sidebar-num">11B</span> Payments Engine</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-title">Navigation</div>
+    <a href="/getting-started" class="sidebar-link">← Getting Started</a>
+    <a href="/storage-security" class="sidebar-link">Storage & Security →</a>
+  </div>
+</nav>
+  
+<div class="docs-main">
+  
+<section id="metamodels" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Metamodels</div>
+  <h2>6. Entity Metamodels</h2>
+  
+    <p>An <strong>Entity Metamodel</strong> in NANDI is a fully self-describing schema definition. It is not just a database table — it carries field types, validation rules, DocStatus lifecycle, RBAC rules, search indexing flags, and UI hints, all in one place.</p>
+
+    <h3>Defining an Entity in TypeScript</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { defineEntity, FieldType } from '@nandi/schema';
+
+export const DonorEntity = defineEntity({
+  name: 'Donor',
+  label: 'Blood Donor',
+  module: 'BloodBank',
+  icon: '🩸',
+  docStatusEnabled: true,
+  searchable: true,        // Indexes in FTS5
+  auditAll: true,          // Every change logged
+
+  fields: [
+    { name: 'donor_id',     type: FieldType.String,       required: true, unique: true },
+    { name: 'full_name',    type: FieldType.String,       required: true, searchWeight: 10 },
+    { name: 'blood_group',  type: FieldType.BloodGroup,   required: true },
+    { name: 'dob',          type: FieldType.Date,         required: true },
+    { name: 'weight_kg',    type: FieldType.NandiDecimal, precision: 1 },
+    { name: 'hemoglobin',   type: FieldType.NandiDecimal, precision: 1 },
+    { name: 'phone',        type: FieldType.String,       pii: true },  // DPDP PII flag
+    { name: 'address',      type: FieldType.Text,         pii: true },
+    { name: 'status',       type: FieldType.DocStatus,    default: 0 },
+    { name: 'notes',        type: FieldType.Text },
+  ],
+
+  titleField: 'full_name',
+  searchFields: ['full_name', 'donor_id', 'blood_group'],
+  defaultSort: { field: 'created_at', order: 'desc' },
+});</code></pre>
+    </div>
+
+    <h3 id="field-types">Field Type Reference</h3>
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">FieldType.UUID</span></td><td>—</td><td><span class="type-badge">TEXT (UUID)</span></td><td>RFC 4122 UUID v4/v7. Auto-generated via crypto.randomUUID() if omitted</td></tr><tr><td><span class="method-badge">FieldType.AutoIncrement</span></td><td>—</td><td><span class="type-badge">INTEGER</span></td><td>Monotonically increasing sequence integer (1, 2, 3...)</td></tr><tr><td><span class="method-badge">FieldType.String</span></td><td>maxLen?: number</td><td><span class="type-badge">TEXT</span></td><td>Short text. Rendered as &lt;input type="text"&gt; in Studio</td></tr><tr><td><span class="method-badge">FieldType.Text</span></td><td>rows?: number</td><td><span class="type-badge">TEXT</span></td><td>Long text. Rendered as &lt;textarea&gt; in Studio</td></tr><tr><td><span class="method-badge">FieldType.Integer</span></td><td>min?, max?</td><td><span class="type-badge">INTEGER</span></td><td>Signed 64-bit integer</td></tr><tr><td><span class="method-badge">FieldType.NandiDecimal</span></td><td>precision: number</td><td><span class="type-badge">TEXT</span></td><td>Fixed-point decimal stored as string. Use for ALL numeric clinical/financial values</td></tr><tr><td><span class="method-badge">FieldType.Date</span></td><td>—</td><td><span class="type-badge">TEXT (ISO 8601)</span></td><td>Date without time. Stored as YYYY-MM-DD</td></tr><tr><td><span class="method-badge">FieldType.DateTime</span></td><td>timezone?</td><td><span class="type-badge">TEXT (ISO 8601)</span></td><td>Full timestamp with timezone offset</td></tr><tr><td><span class="method-badge">FieldType.Boolean</span></td><td>—</td><td><span class="type-badge">INTEGER (0/1)</span></td><td>Checkbox in Studio UI</td></tr><tr><td><span class="method-badge">FieldType.DocStatus</span></td><td>—</td><td><span class="type-badge">INTEGER</span></td><td>0=Draft, 1=Submitted, 2=Cancelled</td></tr><tr><td><span class="method-badge">FieldType.BloodGroup</span></td><td>—</td><td><span class="type-badge">TEXT (enum)</span></td><td>ABO+Rh system. Validated against allowed values</td></tr><tr><td><span class="method-badge">FieldType.Link</span></td><td>entity: string</td><td><span class="type-badge">TEXT (FK)</span></td><td>Foreign key. Renders as autocomplete lookup in Studio</td></tr><tr><td><span class="method-badge">FieldType.Attach</span></td><td>accept?: string</td><td><span class="type-badge">TEXT (path)</span></td><td>File attachment. Integrates with core/storage</td></tr><tr><td><span class="method-badge">FieldType.JSON</span></td><td>schema?: object</td><td><span class="type-badge">TEXT (JSON)</span></td><td>Arbitrary JSON. Schema-validated on write if schema provided</td></tr><tr><td><span class="method-badge">FieldType.Password</span></td><td>—</td><td><span class="type-badge">TEXT (hashed)</span></td><td>Hashed with Argon2. Never returned in API responses</td></tr><tr><td><span class="method-badge">FieldType.Select</span></td><td>options: string[]</td><td><span class="type-badge">TEXT</span></td><td>Dropdown with fixed options list</td></tr></tbody></table></div>
+
+    <h3>Primary Key & ID Generation Strategies</h3>
+    <p>Every NANDI entity supports configurable primary key strategies declared in <code>settings.id_strategy</code>:</p>
+    <div class="table-wrapper">
+    <table class="ref-table">
+      <thead><tr><th>Strategy</th><th>Example Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>'uuid'</code> (Default)</td><td><code>550e8400-e29b-41d4-a716-446655440000</code></td><td>Cryptographically secure RFC 4122 UUID. Non-guessable, distributed-safe.</td></tr>
+        <tr><td><code>'autoincrement'</code></td><td><code>1, 2, 3, 4...</code></td><td>Sequential integer generated by database engine (SQLite <code>AUTOINCREMENT</code>).</td></tr>
+        <tr><td><code>'sequence'</code></td><td><code>DON-2024-00001</code></td><td>Audited gapless business naming series via <code>DocumentSequenceEngine</code>.</td></tr>
+        <tr><td><code>'manual'</code></td><td><code>DL-DL-01-2024</code></td><td>Caller supplies custom business key (e.g., license or barcode). Validated for uniqueness.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="virtual-computed">Virtual & Computed Formula Fields</h3>
+    <p>NANDI allows fields to be calculated dynamically via its sandboxed <strong>AST Formula Engine</strong>. Fields can be stored (persisted to table on save) or declared as <code>virtual: true</code> (computed on the fly on query and omitted from physical database columns):</p>
+
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">json</span><button class="copy-button">Copy</button></div>
+      <pre><code>{
+  "entity": "Invoice",
+  "fields": [
+    { "key": "subtotal", "type": "decimal", "required": true },
+    { "key": "tax_rate", "type": "decimal", "required": true },
+    {
+      "key": "tax_amount",
+      "type": "decimal",
+      "compute": "round(subtotal * tax_rate, 2)"
+    },
+    {
+      "key": "net_total",
+      "label": "Net Total (Virtual)",
+      "type": "decimal",
+      "compute": "round(subtotal + (subtotal * tax_rate), 2)",
+      "virtual": true
+    }
+  ]
+}</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="builder" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Visual Builder</div>
+  <h2>7. Visual Entity Builder (/builder)</h2>
+  
+    <p>The <strong>Visual Builder</strong> at <code>http://localhost:8090/builder</code> is a no-code interface for designing entity schemas. Changes made in the Builder are written to <code>app.conf</code> and trigger automatic migration.</p>
+
+    <h3>Builder Features</h3>
+    <ul>
+      <li><strong>Drag-and-drop field ordering</strong> — reorder fields visually, changes persist to schema</li>
+      <li><strong>Field type picker</strong> — all 14 field types with validation option panels</li>
+      <li><strong>Relationship designer</strong> — draw Link relationships between entities visually</li>
+      <li><strong>RBAC grid</strong> — set per-role read/write/submit/cancel permissions inline</li>
+      <li><strong>Live preview</strong> — see the generated Studio form as you design</li>
+      <li><strong>Migration preview</strong> — shows the exact SQL that will be executed before committing</li>
+      <li><strong>Export to app.conf</strong> — one-click export of the full schema definition</li>
+    </ul>
+
+    <div class="alert-box" style="background:#dbeafe;color:#1e40af;border-left:4px solid #2563eb;padding:1rem 1.25rem;border-radius:0 var(--radius-md) var(--radius-md) 0;margin:1.25rem 0;">
+    <strong>ℹ️ Note</strong><br>The Builder is only available in development mode (<code>nandi dev</code>). In production builds, the Builder endpoint returns 404 to prevent accidental schema changes on live data.
+  </div>
+
+    <h3>Builder REST API (for scripting)</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+      <pre><code># List all entities
+GET /api/builder/entities
+
+# Get entity schema
+GET /api/builder/entities/Donor
+
+# Create a new entity
+POST /api/builder/entities
+{"name":"Recipient","fields":[...]}
+
+# Preview migration SQL
+GET /api/builder/migration/preview
+
+# Apply pending migrations
+POST /api/builder/migration/apply</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="studio" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Studio</div>
+  <h2>8. Studio Console (/studio)</h2>
+  
+    <p>The <strong>Studio Console</strong> at <code>http://localhost:8090/studio</code> is your primary interface for managing application data. Think of it as a custom-built admin panel — automatically generated from your entity metamodels.</p>
+
+    <h3 id="studio-menus">Studio Navigation Menus</h3>
+    <div class="table-wrapper">
+    <table class="ref-table">
+      <thead><tr><th>Menu / Panel</th><th>URL</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Dashboard</strong></td><td>/studio</td><td>Key metrics, recent activity, quick actions, and alert banners</td></tr>
+        <tr><td><strong>List View</strong></td><td>/studio/{Entity}</td><td>Paginated, filterable, sortable table of all records for an entity</td></tr>
+        <tr><td><strong>Detail View</strong></td><td>/studio/{Entity}/{id}</td><td>Full record form with field editing, file attachments, and linked records</td></tr>
+        <tr><td><strong>New Record</strong></td><td>/studio/{Entity}/new</td><td>Create a new record with all validation and DocStatus flow</td></tr>
+        <tr><td><strong>Audit Trail</strong></td><td>/studio/{Entity}/{id}/history</td><td>Complete change history with diff view for every field change</td></tr>
+        <tr><td><strong>Workflow</strong></td><td>/studio/{Entity}/{id}/workflow</td><td>Visual workflow state machine showing current state and available transitions</td></tr>
+        <tr><td><strong>Search</strong></td><td>/studio/search</td><td>Global FTS5 search across all entities</td></tr>
+        <tr><td><strong>Reports</strong></td><td>/studio/reports</td><td>Analytics, pivot tables, and chart builder</td></tr>
+        <tr><td><strong>Print Formats</strong></td><td>/studio/print/{Format}/{id}</td><td>Print/PDF generation using Jinja-style templates</td></tr>
+        <tr><td><strong>Jobs Queue</strong></td><td>/studio/jobs</td><td>View pending, running, completed, and failed async jobs</td></tr>
+        <tr><td><strong>WebSockets</strong></td><td>/studio/realtime</td><td>Live view of connected clients and room subscriptions</td></tr>
+        <tr><td><strong>Settings</strong></td><td>/studio/settings</td><td>App config, SMTP, integrations, and license settings</td></tr>
+        <tr><td><strong>Users & Roles</strong></td><td>/studio/users</td><td>User management, role assignment, and permission matrix</td></tr>
+        <tr><td><strong>Backup</strong></td><td>/studio/backup</td><td>On-demand backup creation and restore from backup</td></tr>
+        <tr><td><strong>Entity Builder</strong></td><td>/builder</td><td>Visual schema designer (dev mode only)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="alert-box" style="background:#dcfce7;color:#166534;border-left:4px solid #16a34a;padding:1rem 1.25rem;border-radius:0 var(--radius-md) var(--radius-md) 0;margin:1.25rem 0;">
+    <strong>💡 Tip</strong><br>Studio respects RBAC. A User-role account will see a read-only view. A System Administrator sees all menus including Users & Roles, Backup, and Settings. This is enforced server-side — not just UI hiding.
+  </div>
+  
+</section>
+
+  
+<section id="docstatus" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › DocStatus</div>
+  <h2>9. DocStatus Lifecycle</h2>
+  
+    <p><strong>DocStatus</strong> is the cornerstone of NANDI data integrity. Every entity that has <code>docStatusEnabled: true</code> follows a strict, enforced lifecycle.</p>
+
+    <h3>The Four States</h3>
+    <div class="table-wrapper">
+    <table class="ref-table">
+      <thead><tr><th>Value</th><th>Integer</th><th>Name</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>DocStatus.Draft</code></td><td>0</td><td>Draft</td><td>Record is editable. All fields can be modified. Default state for new records.</td></tr>
+        <tr><td><code>DocStatus.Submitted</code></td><td>1</td><td>Submitted</td><td>Record is <strong>immutable</strong>. No field edits allowed. Can be Amended or Cancelled only.</td></tr>
+        <tr><td><code>DocStatus.Cancelled</code></td><td>2</td><td>Cancelled</td><td>Record is soft-deleted. Remains in DB for audit. Cannot be re-submitted.</td></tr>
+        <tr><td><code>DocStatus.Amended</code></td><td>—</td><td>Amended</td><td>Parent record is Cancelled. A new Amendment child record is created in Draft state.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Transition Guards</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>// Service layer enforces ALL these rules automatically:
+
+// Draft → Submitted (ONLY if all required fields are filled)
+await donorService.submit(id, ctx);
+
+// Submitted → Cancelled
+await donorService.cancel(id, ctx);
+
+// Submitted → Amended (creates child Amendment doc in Draft state)
+const amendment = await donorService.amend(id, ctx);
+
+// Draft → Draft (normal edit — allowed)
+await donorService.update(id, { phone: '9876543210' }, ctx);
+
+// ✗ THIS WILL THROW: Cannot update a Submitted record
+await donorService.update(submittedId, { full_name: 'New Name' }, ctx);
+// → Error: DocStatusError: Record is Submitted and cannot be modified directly.</code></pre>
+    </div>
+
+    <div class="alert-box" style="background:#f3e8ff;color:#6b21a8;border-left:4px solid #9333ea;padding:1rem 1.25rem;border-radius:0 var(--radius-md) var(--radius-md) 0;margin:1.25rem 0;">
+    <strong>🔑 Important</strong><br>DocStatus is enforced at the <strong>Repository layer</strong>, not just the API layer. Even direct programmatic calls to the Repository will be rejected if they violate DocStatus rules. There is no bypass.
+  </div>
+  
+</section>
+
+  
+<section id="workflow" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Workflow</div>
+  <h2>10. Workflow State Machine</h2>
+  
+    <p>The <strong>Workflow State Machine</strong> extends DocStatus with custom states and transitions. You can define multi-step approval workflows, branch conditions, and auto-transitions triggered by events.</p>
+
+    <h3>Defining a Workflow</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { defineWorkflow } from '@nandi/workflow';
+
+export const BloodBagWorkflow = defineWorkflow({
+  entity: 'BloodBag',
+  states: [
+    { name: 'Collected',   label: 'Collected',   color: 'blue'   },
+    { name: 'Screening',   label: 'In Screening', color: 'amber'  },
+    { name: 'Cleared',     label: 'Cleared',      color: 'green'  },
+    { name: 'Rejected',    label: 'Rejected',     color: 'red'    },
+    { name: 'Dispatched',  label: 'Dispatched',   color: 'purple' },
+    { name: 'Transfused',  label: 'Transfused',   color: 'teal'   },
+    { name: 'Discarded',   label: 'Discarded',    color: 'gray'   },
+  ],
+  transitions: [
+    {
+      from: 'Collected', to: 'Screening',
+      label: 'Send to Lab',
+      roles: ['User', 'Manager', 'System Administrator'],
+      beforeHook: async (bag, ctx) => {
+        await notifyLab(bag.blood_group);
+      }
+    },
+    {
+      from: 'Screening', to: 'Cleared',
+      label: 'Clear for Use',
+      roles: ['Manager', 'System Administrator'],
+      condition: (bag) => bag.hiv_result === 'Negative' &&
+                          bag.hbs_ag_result === 'Negative',
+    },
+    {
+      from: 'Screening', to: 'Rejected',
+      label: 'Reject Bag',
+      roles: ['Manager', 'System Administrator'],
+    },
+    {
+      from: 'Cleared', to: 'Dispatched',
+      label: 'Dispatch to Ward',
+      roles: ['User', 'Manager'],
+      afterHook: async (bag, ctx) => {
+        wsHub.publish('blood-bank', { event: 'bag.dispatched', bagId: bag.id });
+      }
+    },
+  ],
+  initialState: 'Collected',
+});</code></pre>
+    </div>
+
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">workflow.transition(id, toState, ctx)</span></td><td>id: string, toState: string, ctx: RequestContext</td><td><span class="type-badge">Promise&lt;Doc&gt;</span></td><td>Executes a named transition, running condition checks, before/after hooks, and audit logging</td></tr><tr><td><span class="method-badge">workflow.getAvailableTransitions(id, ctx)</span></td><td>id: string, ctx: RequestContext</td><td><span class="type-badge">Transition[]</span></td><td>Returns transitions the current user can trigger based on role and conditions</td></tr><tr><td><span class="method-badge">workflow.getStateHistory(id)</span></td><td>id: string</td><td><span class="type-badge">StateEvent[]</span></td><td>Returns full state transition history for a document</td></tr></tbody></table></div>
+  
+</section>
+
+  
+<section id="decimal" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › NandiDecimal</div>
+  <h2>11. NandiDecimal — Fixed-Point Math</h2>
+  
+    <p><strong>NandiDecimal</strong> solves the floating-point precision problem for clinical and financial applications. All values are stored as strings internally and computed using integer arithmetic.</p>
+
+    <h3>Why Fixed-Point?</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">javascript</span><button class="copy-button">Copy</button></div>
+      <pre><code>// The JavaScript floating-point problem:
+0.1 + 0.2 === 0.3  // → FALSE (it's 0.30000000000000004)
+
+// With NandiDecimal:
+import { D } from '@nandi/decimal';
+D('0.1').add(D('0.2')).eq(D('0.3'))  // → TRUE, always</code></pre>
+    </div>
+
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">D(value)</span></td><td>value: string | number</td><td><span class="type-badge">NandiDecimal</span></td><td>Creates a new fixed-point decimal instance. Always pass strings for precision</td></tr><tr><td><span class="method-badge">d.add(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">NandiDecimal</span></td><td>Addition. Returns new instance (immutable)</td></tr><tr><td><span class="method-badge">d.sub(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">NandiDecimal</span></td><td>Subtraction. Returns new instance</td></tr><tr><td><span class="method-badge">d.mul(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">NandiDecimal</span></td><td>Multiplication. Returns new instance</td></tr><tr><td><span class="method-badge">d.div(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">NandiDecimal</span></td><td>Division with configurable precision. Returns new instance</td></tr><tr><td><span class="method-badge">d.eq(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">boolean</span></td><td>Strict equality comparison (no floating-point drift)</td></tr><tr><td><span class="method-badge">d.gt(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">boolean</span></td><td>Greater than comparison</td></tr><tr><td><span class="method-badge">d.lt(other)</span></td><td>other: NandiDecimal</td><td><span class="type-badge">boolean</span></td><td>Less than comparison</td></tr><tr><td><span class="method-badge">d.toFixed(n)</span></td><td>n: number</td><td><span class="type-badge">string</span></td><td>Format to n decimal places. Safe for display and storage</td></tr><tr><td><span class="method-badge">d.toNumber()</span></td><td>—</td><td><span class="type-badge">number</span></td><td>Convert to JS number. Use only for display, never for further arithmetic</td></tr></tbody></table></div>
+
+    <h3>Real-World Usage in Blood Bank</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { D } from '@nandi/decimal';
+
+// Blood bag volume calculation
+const bagVolume = D('350.00');  // mL
+const wastage   = D('12.50');   // mL
+const usable    = bagVolume.sub(wastage);
+// → NandiDecimal('337.50') — always precise
+
+// Hemoglobin threshold check
+const hgb = D(donor.hemoglobin);
+const minHgb = D('12.5');  // g/dL
+if (hgb.lt(minHgb)) {
+  throw new Error('Hemoglobin below minimum donation threshold');
+}</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="barcode" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Barcode & QR</div>
+  <h2>11A. Pure TypeScript Barcode & QR Code Engine</h2>
+  
+    <p>NANDI includes an in-tree, zero-dependency <strong>Barcode & QR Code Engine</strong> in <code>core/barcode/</code>. It runs identically in Node.js, Bun, and browser environments with zero native C++ binaries, canvas, or external npm packages.</p>
+
+    <h3>Supported Symbologies</h3>
+    <div class="table-wrapper">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Symbology</th><th>Specification Standard</th><th>Encoding Modes & Features</th><th>Ideal Use Case</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>QR Code</strong></td><td>ISO/IEC 18004:2015</td><td>Numeric, Alphanumeric, Byte, Kanji. Reed-Solomon Error Correction (L: 7%, M: 15%, Q: 25%, H: 30%)</td><td>UPI payment intents, deep links, donor passes, patient badges</td></tr>
+          <tr><td><strong>Code-128</strong></td><td>ISO/IEC 15417</td><td>Subsets A, B, C with auto-switching and Modulo-103 checksum calculation</td><td>Physical inventory tracking, blood bag barcodes, specimen tubes, shipping labels</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>HTTP Barcode & QR REST Endpoint</h3>
+    <p>Generate crisp scalable vector graphics (SVG) or base64 Data URLs directly via HTTP:</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+      <pre><code># 1. Generate ISO/IEC 18004 QR Code SVG
+curl "http://localhost:8090/api/v1/system/barcode?text=upi://pay?pa=hospital@upi&pn=Centre&am=500&type=qr&ec=M&size=200"
+
+# 2. Generate Code-128 Linear Barcode SVG
+curl "http://localhost:8090/api/v1/system/barcode?text=BB-2026-0814&type=code128&height=50&width=2"
+
+# 3. Request Base64 Data URL (for direct &lt;img src="..."&gt; embedding in print formats)
+curl "http://localhost:8090/api/v1/system/barcode?text=BB-2026-0814&type=code128&format=dataurl"
+# → "data:image/svg+xml;base64,PHN2ZyB4bWxucz0..."</code></pre>
+    </div>
+
+    <h3>TypeScript API Usage</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { generateBarcodeSvg, generateBarcodeDataUrl } from 'nandi';
+
+// Generate QR Code for patient wristband or UPI collection
+const qrSvg = generateBarcodeSvg({
+  text: 'https://hospital.org/verify/PAT-2026-0042',
+  type: 'qr',
+  ecLevel: 'H',     // 30% damage recovery
+  size: 240
+});
+
+// Generate Code-128 barcode for blood bag label
+const barcodeDataUrl = generateBarcodeDataUrl({
+  text: 'BAG-9921-ABPOS',
+  type: 'code128',
+  barHeight: 50,
+  includeText: true // Prints human-readable text underneath
+});</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="payments" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Entities & UI › Payments</div>
+  <h2>11B. Unified Payments Engine & Webhook Reconciliation</h2>
+  
+    <p>NANDI provides an abstracted, provider-agnostic <strong>Payments Engine</strong> in <code>core/payments/</code> designed for multi-region checkout flows, instant UPI collections, card transactions, and cryptographic webhook verification.</p>
+
+    <h3>Supported Payment Providers</h3>
+    <div class="table-wrapper">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Provider</th><th>Driver Class</th><th>Primary Rails</th><th>Verification Mechanism</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Razorpay</strong></td><td><code>RazorpayProvider</code></td><td>India UPI (GPay, PhonePe, Paytm), NetBanking, RuPay/Cards</td><td>HMAC-SHA256 signature verification (<code>razorpay_signature</code>)</td></tr>
+          <tr><td><strong>Cashfree</strong></td><td><code>CashfreeProvider</code></td><td>India UPI Intent, Auto-Collect, Seamless Checkout links</td><td>HMAC-SHA256 signature matching against order secret</td></tr>
+          <tr><td><strong>Stripe</strong></td><td><code>StripeProvider</code></td><td>Global credit cards, Apple Pay, Google Pay, SEPA</td><td>Webhook signing secret verification (<code>stripe-signature</code>)</td></tr>
+          <tr><td><strong>Mock Sandbox</strong></td><td><code>MockPaymentProvider</code></td><td>Local development, CI automated tests</td><td>Pre-approved fake tokens with simulated error responses</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Payment Flow & REST Endpoints</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+      <pre><code># 1. Create a payment order on active gateway
+curl -X POST http://localhost:8090/api/v1/payments/order \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer CUSTOMER_JWT" \
+  -d '{
+    "amount": 1499.00,
+    "currency": "INR",
+    "receipt": "REC-ORD-1049",
+    "notes": { "order_id": "ord_01HQ..." }
+  }'
+
+# Response:
+# {
+#   "ok": true,
+#   "order_id": "order_EKwxwAgitu980R",
+#   "amount": 1499.00,
+#   "currency": "INR",
+#   "provider": "razorpay"
+# }
+
+# 2. Verify payment signature after client checkout completion
+curl -X POST http://localhost:8090/api/v1/payments/verify \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer CUSTOMER_JWT" \
+  -d '{
+    "order_id": "order_EKwxwAgitu980R",
+    "payment_id": "pay_29QQoUBi66xm2f",
+    "signature": "9ef52b8d07b7..."
+  }'
+
+# Response:
+# {"ok": true, "verified": true, "status": "captured"}
+
+# 3. Provider Webhook Ingestion (Idempotent background reconciliation)
+# POST /api/v1/payments/webhook
+# Signature verified via header (X-Razorpay-Signature or Stripe-Signature)
+# Dispatches domain event 'payment.succeeded' atomically via Outbox</code></pre>
+    </div>
+  
+</section>
+
+  <div class="page-nav-footer">
+    <a href="/getting-started" class="page-nav-link">
+      <span class="page-nav-dir">← Previous</span>
+      <span class="page-nav-title">Getting Started</span>
+    </a>
+    <a href="/storage-security" class="page-nav-link" style="text-align:right">
+      <span class="page-nav-dir">Next →</span>
+      <span class="page-nav-title">Storage & Security</span>
+    </a>
+  </div>
+</div>
+  
+<aside class="docs-toc">
+  <div class="toc-title">On this page</div>
+  <a href="#metamodels" class="toc-link">6. Entity Metamodels</a>
+  <a href="#field-types" class="toc-link toc-h3">Field Types</a>
+  <a href="#builder" class="toc-link">7. Visual Builder</a>
+  <a href="#studio" class="toc-link">8. Studio Console</a>
+  <a href="#studio-menus" class="toc-link toc-h3">Studio Menus</a>
+  <a href="#docstatus" class="toc-link">9. DocStatus</a>
+  <a href="#workflow" class="toc-link">10. Workflow</a>
+  <a href="#decimal" class="toc-link">11. NandiDecimal</a>
+  <a href="#barcode" class="toc-link">11A. Barcode & QR Code</a>
+  <a href="#payments" class="toc-link">11B. Payments Engine</a>
+</aside>
+</div>
+
+<footer style="background:var(--bg-secondary);border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+  <div style="max-width:640px;margin:0 auto;">
+    <strong style="color:var(--text-primary);">NANDI Framework</strong> v2.0 &nbsp;·&nbsp;
+    TypeScript &nbsp;·&nbsp; Node.js Native &nbsp;·&nbsp; SQLite / PostgreSQL / MySQL &nbsp;·&nbsp;
+    <a href="http://localhost:8090" target="_blank" style="color:var(--nandi-blue);">Blood Bank Demo ↗</a> &nbsp;·&nbsp;
+    <a href="http://localhost:8090/api/v1/openapi.json" target="_blank" style="color:var(--nandi-blue);">OpenAPI ↗</a>
+    <br><br>
+    Open Source under the <strong>MIT License</strong>. Built with minimal core dependencies (zod only; database drivers optional).
+  </div>
+</footer>
+
+<script src="/app.js"></script>
+<script>
+// Multi-page active sidebar link
+(function(){
+  document.querySelectorAll('.sidebar-link').forEach(function(link){
+    if(link.getAttribute('href') === window.location.hash || link.getAttribute('href') === window.location.pathname+window.location.hash) {
+      link.classList.add('active');
+    }
+  });
+  // Logo theme sync
+  const stored = localStorage.getItem('nandi_docs_theme') || (window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const logo = document.getElementById('brand-logo');
+  if(logo) logo.src = stored==='dark'?'/assets/logo-dark.jpg':'/assets/logo-light.jpg';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "entity": "Customer",
+  "label": "Customer",
+  "module": "crm",
+  "table_name": "customers",
+  "fields": [
+    {
+      "key": "name",
+      "label": "Customer Name",
+      "type": "string",
+      "required": true,
+      "searchable": true
+    },
+    {
+      "key": "email",
+      "label": "Email Address",
+      "type": "email",
+      "required": true,
+      "unique": true,
+      "searchable": true
+    },
+    {
+      "key": "credit_limit",
+      "label": "Credit Limit",
+      "type": "currency",
+      "default": 0
+    },
+    {
+      "key": "status",
+      "label": "Status",
+      "type": "badge",
+      "options": ["Active", "Inactive", "Blocked"],
+      "default": "Active"
+    },
+    {
+      "key": "salary",
+      "label": "Internal Executive Salary",
+      "type": "currency",
+      "visible_to": ["HR", "SuperAdmin"],
+      "editable_by": ["HR"]
+    }
+  ],
+  "settings": {
+    "title_field": "name",
+    "track_changes": true
+  },
+  "permissions": {
+    "read": ["SalesUser", "SalesManager", "Admin"],
+    "create": ["SalesUser", "SalesManager"],
+    "update": ["SalesManager"],
+    "delete": ["Admin"]
+  }
+}

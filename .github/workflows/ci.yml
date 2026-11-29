@@ -1,0 +1,76 @@
+name: NANDI CI - Production Invariants & Concurrency
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Test Invariants (PostgreSQL, SQLite, MySQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: nandi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: nandi_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Compile TypeScript
+        run: npm run build
+
+      - name: Run Core Test Suite (Thin Vertical Slice + Guarantees + Math + Resilience)
+        run: npm run test:all
+
+      - name: Run Transactional Outbox Relay & Kill-Recovery Tests
+        run: npm run test:outbox
+
+      - name: Run Automated Code Mutation Testing Pass (100% Mutant Kill)
+        run: npm run test:mutation:run
+
+      - name: Install Optional PostgreSQL Driver for Live DB Tests
+        run: npm install --no-save pg
+
+      - name: Run PostgreSQL Concurrency & Advisory Lock Tests
+        env:
+          DATABASE_URL: postgres://postgres:postgrespassword@localhost:5432/nandi_test
+        run: npm run test:postgres
+
+      - name: Run 1,000,000 Records Streaming Benchmark (Memory Ceiling Check)
+        run: npm run benchmark:1m

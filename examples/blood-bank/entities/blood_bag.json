@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "entity": "BloodBag",
+  "label": "Blood Bag & Components",
+  "module": "blood_bank",
+  "table_name": "blood_bags",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "bag_number", "label": "Bag Number", "type": "string", "required": true, "unique": true },
+    { "key": "donor_id", "label": "Donor ID", "type": "string" },
+    { "key": "bag_type", "label": "Collection Bag Type", "type": "select", "options": ["SB", "DB", "TB", "QB"] },
+    { "key": "source_bag_id", "label": "Source Whole Blood Bag ID", "type": "string" },
+    { "key": "collection_date", "label": "Collection Date", "type": "date", "required": true },
+    { "key": "expiry_date", "label": "Expiry Date", "type": "date", "required": true },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Bombay"], "required": true },
+    { "key": "component_type", "label": "Component Type", "type": "select", "options": ["Whole Blood", "PRBC", "FFP", "Platelets", "Cryoprecipitate"], "required": true },
+    { "key": "volume_ml", "label": "Volume (mL)", "type": "number", "required": true },
+    { "key": "storage_location", "label": "Storage Location", "type": "string", "allow_on_submit": true },
+    { "key": "status", "label": "Inventory Status", "type": "select", "options": ["Quarantine", "Available", "Booked", "Crossmatched", "Issued", "Discarded", "Used for Component Prep", "Transfused"], "default": "Quarantine", "allow_on_submit": true },
+    { "key": "discard_reason", "label": "Discard Reason", "type": "string", "allow_on_submit": true }
+  ]
+}

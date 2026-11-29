@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entity": "Culture",
+  "label": "Sterility & Quality Control Culture",
+  "module": "blood_bank",
+  "table_name": "cultures",
+  "fields": [
+    { "key": "culture_id", "label": "Culture Sample ID", "type": "string", "required": true, "unique": true },
+    { "key": "bag_category", "label": "Sample Category", "type": "select", "options": ["Empty Bag Lot", "Prepared Component"], "required": true },
+    { "key": "reference_id", "label": "Lot Number or Bag Number", "type": "string", "required": true },
+    { "key": "sample_type", "label": "Sample Type", "type": "string", "required": true },
+    { "key": "incubation_days", "label": "Incubation Days", "type": "number", "default": 7 },
+    { "key": "sent_date", "label": "Sent Date", "type": "date", "required": true },
+    { "key": "result_date", "label": "Result Date", "type": "date" },
+    { "key": "growth_detected", "label": "Bacterial Growth Detected", "type": "boolean", "default": false },
+    { "key": "result_status", "label": "QC Status", "type": "select", "options": ["Pending", "Sterile_Pass", "Contaminated_Fail"], "default": "Pending" },
+    { "key": "microbiologist_notes", "label": "Microbiologist Notes", "type": "text" }
+  ]
+}

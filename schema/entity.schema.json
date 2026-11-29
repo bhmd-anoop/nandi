@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nandi.dev/schemas/v1/entity.schema.json",
+  "title": "NandiEntitySpec",
+  "description": "Declarative JSON Schema definition for NANDI Framework entities",
+  "type": "object",
+  "required": ["entity", "module", "table_name", "fields"],
+  "properties": {
+    "entity": {
+      "type": "string",
+      "description": "PascalCase entity name (e.g. Customer, SalesInvoice, Doctor)",
+      "pattern": "^[A-Z][a-zA-Z0-9]+$"
+    },
+    "label": {
+      "type": "string",
+      "description": "Human-readable display title for this entity"
+    },
+    "module": {
+      "type": "string",
+      "description": "Lowercase module namespace (e.g. crm, billing, clinic)"
+    },
+    "table_name": {
+      "type": "string",
+      "description": "Underlying SQL table name (e.g. tab_customers)"
+    },
+    "version": {
+      "type": "string",
+      "description": "Active schema version in SemVer format (e.g. 1.0.0)",
+      "default": "1.0.0"
+    },
+    "versions": {
+      "type": "object",
+      "description": "Historical schema versions for runtime version shifting and backward compatibility",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Entity lifecycle, storage, and UI behavior flags",
+      "properties": {
+        "title_field": { "type": "string", "description": "Field key used as main record title in lists" },
+        "soft_delete": { "type": "boolean", "default": true, "description": "Enable Recycle Bin and soft deletion" },
+        "optimistic_locking": { "type": "boolean", "default": true, "description": "Enable _lock_version concurrency protection" },
+        "allow_import": { "type": "boolean", "default": true },
+        "allow_export": { "type": "boolean", "default": true }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "description": "Role-based access permissions",
+      "properties": {
+        "read": { "type": "array", "items": { "type": "string" } },
+        "create": { "type": "array", "items": { "type": "string" } },
+        "update": { "type": "array", "items": { "type": "string" } },
+        "delete": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "type"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "snake_case column identifier"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable label for forms and data grids"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "text",
+              "richtext",
+              "number",
+              "decimal",
+              "currency",
+              "boolean",
+              "date",
+              "datetime",
+              "time",
+              "email",
+              "phone",
+              "url",
+              "select",
+              "multi_select",
+              "badge",
+              "relation",
+              "sub_collection",
+              "file",
+              "image",
+              "color",
+              "geo",
+              "json",
+              "vector"
+            ]
+          },
+          "required": { "type": "boolean", "default": false },
+          "unique": { "type": "boolean", "default": false },
+          "searchable": { "type": "boolean", "default": false },
+          "default": {},
+          "compute": {
+            "type": "string",
+            "description": "Safe math/logical formula evaluated on create/update (e.g. 'quantity * unit_price')"
+          },
+          "min": { "type": "number", "description": "Minimum value or string length" },
+          "max": { "type": "number", "description": "Maximum value or string length" },
+          "precision": { "type": "integer", "description": "Precision for decimal/currency fields" },
+          "scale": { "type": "integer", "description": "Scale for decimal/currency fields" },
+          "dimensions": { "type": "integer", "description": "Dimensions for vector embeddings" },
+          "options": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Options list for select, multi_select, or badge field types"
+          },
+          "target_entity": {
+            "type": "string",
+            "description": "Target entity name for relation or sub_collection types"
+          },
+          "foreign_key": {
+            "type": "string",
+            "description": "Foreign key column identifier for relations"
+          },
+          "on_delete": {
+            "type": "string",
+            "enum": ["cascade_soft", "restrict", "set_null", "cascade_hard"],
+            "default": "restrict"
+          },
+          "renamed_from": {
+            "type": "string",
+            "description": "Previous field key to generate safe RENAME COLUMN migration without data loss"
+          },
+          "visible_to": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Role-based field visibility restriction"
+          },
+          "editable_by": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Role-based field editability restriction"
+          },
+          "custom": {
+            "type": "boolean",
+            "description": "Indicates dynamic field added via extension or project override"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Require maintainer review for security-critical modules
+/core/auth/     @bhmd-anoop
+/core/payments/ @bhmd-anoop
+/core/audit/    @bhmd-anoop
+/core/privacy/  @bhmd-anoop
+/core/server/   @bhmd-anoop

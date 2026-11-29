@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "entity": "Donation",
+  "label": "Blood Donation",
+  "module": "blood_bank",
+  "table_name": "donations",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "donation_no", "label": "Donation No", "type": "string", "required": true, "unique": true },
+    { "key": "donor_id", "label": "Donor", "type": "relation", "relation": { "target_entity": "Donor", "type": "many_to_one" }, "required": true },
+    { "key": "collection_date", "label": "Collection Date", "type": "date", "required": true },
+    { "key": "collected_at", "label": "Collection Timestamp", "type": "datetime", "required": true },
+    { "key": "volume_ml", "label": "Volume (mL)", "type": "number", "required": true, "default": 450 },
+    { "key": "bag_type", "label": "Bag Type", "type": "select", "options": ["Single", "Double", "Triple", "Quadruple"], "default": "Triple" },
+    { "key": "hemoglobin_g_dl", "label": "Hemoglobin (g/dL)", "type": "decimal", "required": true, "min": 12.5 },
+    { "key": "blood_group", "label": "Blood Group", "type": "select", "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"], "required": true },
+    { "key": "status", "label": "Status", "type": "select", "options": ["Collected", "Tested", "Processed", "Discarded"], "default": "Collected" },
+    { "key": "remarks", "label": "Medical Officer Remarks", "type": "text", "allow_on_submit": true }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "entity": "ScreeningTest",
+  "label": "Infectious Disease Screening (TTI)",
+  "module": "blood_bank",
+  "table_name": "screening_tests",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "test_id", "label": "Test ID", "type": "string", "required": true, "unique": true },
+    { "key": "bag_number", "label": "Bag Number", "type": "string", "required": true },
+    { "key": "donor_id", "label": "Donor ID", "type": "string", "required": true },
+    { "key": "hiv_result", "label": "HIV I & II", "type": "select", "options": ["Non-Reactive", "Reactive", "Gray Zone"], "required": true },
+    { "key": "hbsag_result", "label": "Hepatitis B (HBsAg)", "type": "select", "options": ["Non-Reactive", "Reactive", "Gray Zone"], "required": true },
+    { "key": "hcv_result", "label": "Hepatitis C (HCV)", "type": "select", "options": ["Non-Reactive", "Reactive", "Gray Zone"], "required": true },
+    { "key": "syphilis_result", "label": "Syphilis (VDRL/RPR)", "type": "select", "options": ["Non-Reactive", "Reactive"], "required": true },
+    { "key": "malaria_result", "label": "Malaria Parasite (MP)", "type": "select", "options": ["Negative", "Positive"], "required": true },
+    { "key": "overall_result", "label": "Overall Safety Result", "type": "select", "options": ["Non-Reactive", "Reactive"], "required": true },
+    { "key": "technician_name", "label": "Testing Technician", "type": "string", "required": true },
+    { "key": "testing_date", "label": "Testing Date", "type": "date", "required": true }
+  ]
+}

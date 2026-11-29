@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "entity": "Charge",
+  "label": "Schedule of Service Charges",
+  "module": "blood_bank",
+  "table_name": "charges",
+  "fields": [
+    { "key": "charge_code", "label": "Charge Code", "type": "string", "required": true, "unique": true },
+    { "key": "name", "label": "Charge Name", "type": "string", "required": true },
+    { "key": "type", "label": "Category", "type": "select", "options": ["Component_Processing", "Crossmatching", "Serology_Testing", "Special_Service"], "required": true },
+    { "key": "applies_to", "label": "Applies To", "type": "string", "required": true },
+    { "key": "default_rate", "label": "Default Rate (INR)", "type": "decimal", "required": true },
+    { "key": "is_active", "label": "Is Active", "type": "boolean", "default": true }
+  ]
+}

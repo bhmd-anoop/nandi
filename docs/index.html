@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — NANDI Framework</title>
+  <meta name="description" content="NANDI — The Metadata-Driven TypeScript Application Framework. Minimal core dependencies, DocStatus workflows, 5-tier RBAC, WebSockets, FTS5 Search, and MCP AI.">
+  <link rel="stylesheet" href="/app.css">
+  <style id="inlined-app-styles">/* ==========================================================================
+   NANDI FRAMEWORK — MODERN DOCUMENTATION DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Light Theme Palette */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --border: #e2e8f0;
+  --border-focus: #3b82f6;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  
+  /* Brand Accents */
+  --nandi-blue: #1e40af;
+  --nandi-blue-light: #3b82f6;
+  --nandi-kesari: #d97706; /* Amber Saffron Accent */
+  --nandi-kesari-light: #f59e0b;
+  --nandi-green: #10b981;
+  --nandi-red: #ef4444;
+
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --bg-code: #0f172a;
+  --sidebar-width: 290px;
+  --toc-width: 240px;
+  --header-height: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #090d16;
+  --bg-secondary: #0f172a;
+  --bg-card: #131d31;
+  --bg-sidebar: #0b1120;
+  --bg-glass: rgba(11, 17, 32, 0.88);
+  --border: #1e293b;
+  --border-focus: #60a5fa;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #0f172a;
+
+  --nandi-blue: #38bdf8;
+  --nandi-blue-light: #60a5fa;
+  --nandi-kesari: #f59e0b;
+  --nandi-kesari-light: #fbbf24;
+  --code-bg: #030712;
+  --code-text: #f1f5f9;
+  --bg-code: #030712;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   NAVIGATION HEADER (GLASSMORPHIC)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-devanagari {
+  font-weight: 600;
+  color: var(--nandi-kesari);
+  font-size: 0.95em;
+}
+
+.brand-version {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.1);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.header-center {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 2rem;
+}
+
+.search-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.search-button:hover {
+  border-color: var(--border-focus);
+  color: var(--text-secondary);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.search-keybind {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-toggle-btn, .github-btn {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.theme-toggle-btn:hover, .github-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--border-focus);
+}
+
+.menu-toggle-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   DOCUMENTATION LAYOUT
+   ========================================================================== */
+.docs-container {
+  display: flex;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Sidebar Navigation */
+.docs-sidebar {
+  width: var(--sidebar-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1.2rem;
+  background-color: var(--bg-sidebar);
+  flex-shrink: 0;
+}
+
+.sidebar-group {
+  margin-bottom: 1.75rem;
+}
+
+.sidebar-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+  padding-left: 0.5rem;
+}
+
+.sidebar-nav {
+  list-style: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+
+.sidebar-link:hover {
+  color: var(--text-primary);
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.sidebar-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  background-color: rgba(59, 130, 246, 0.12);
+  border-left: 3px solid var(--nandi-blue);
+}
+
+.nav-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.nav-badge.new {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--nandi-green);
+}
+
+.nav-badge.core {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--nandi-kesari);
+}
+
+/* Main Documentation Article */
+.docs-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 3.5rem 5rem 3.5rem;
+}
+
+/* Right Table of Contents */
+.docs-toc {
+  width: var(--toc-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  padding: 2rem 1.5rem 2rem 1rem;
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.toc-nav {
+  list-style: none;
+}
+
+.toc-link {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  transition: color 0.15s;
+  line-height: 1.4;
+}
+
+.toc-link:hover {
+  color: var(--text-primary);
+}
+
+.toc-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  padding-left: 0.4rem;
+  border-left: 2px solid var(--nandi-blue);
+}
+
+/* ==========================================================================
+   DOCUMENTATION TYPOGRAPHY & COMPONENTS
+   ========================================================================== */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.06) 0%, rgba(217, 119, 6, 0.06) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  margin-bottom: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero-text h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.hero-text .subtitle {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-image-wrapper {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.hero-logo-img {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  background: var(--bg-card);
+  padding: 8px;
+}
+
+.section-anchor {
+  margin-top: 3.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h3.sub-anchor {
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+ul, ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Callouts / Alerts */
+.callout {
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+  background-color: var(--bg-secondary);
+}
+
+.callout.note {
+  border-color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.06);
+}
+
+.callout.tip {
+  border-color: var(--nandi-green);
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.callout.warning {
+  border-color: var(--nandi-kesari);
+  background-color: rgba(217, 119, 6, 0.06);
+}
+
+.callout.important {
+  border-color: #8b5cf6;
+  background-color: rgba(139, 92, 246, 0.06);
+}
+
+.callout-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.callout.note .callout-title { color: var(--nandi-blue); }
+.callout.tip .callout-title { color: var(--nandi-green); }
+.callout.warning .callout-title { color: var(--nandi-kesari); }
+.callout.important .callout-title { color: #8b5cf6; }
+
+.callout p {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
+/* Code Blocks */
+.code-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.copy-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #cbd5e1;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copy-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+pre {
+  padding: 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--code-text);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.18em 0.4em;
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--nandi-blue);
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* Tables */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+/* Comparison Matrix Cards */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.comparison-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.comparison-card.nandi-card {
+  border-color: var(--nandi-blue);
+  background: linear-gradient(to bottom, rgba(59, 130, 246, 0.04), var(--bg-card));
+}
+
+.comparison-card h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   COMMAND PALETTE / SEARCH MODAL
+   ========================================================================== */
+.search-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+}
+
+.search-modal-backdrop.active {
+  display: flex;
+}
+
+.search-modal {
+  width: 100%;
+  max-width: 620px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-input-wrapper {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.search-results {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.search-item {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background 0.15s;
+}
+
+.search-item:hover, .search-item.highlighted {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.search-item-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.search-item-category {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .docs-toc {
+    display: none;
+  }
+  .docs-main {
+    padding: 2.5rem 2rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .menu-toggle-btn {
+    display: block;
+  }
+  .docs-sidebar {
+    display: none;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 80%;
+    max-width: 320px;
+    height: calc(100vh - var(--header-height));
+    z-index: 150;
+    box-shadow: var(--shadow-lg);
+  }
+  .docs-sidebar.open {
+    display: block;
+  }
+  .hero-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero-badges {
+    justify-content: center;
+  }
+  .header-center {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   CODEIGNITER USER GUIDE INSPIRED STYLING EXTENSIONS
+   ========================================================================== */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb-bar a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb-bar a:hover {
+  color: var(--nandi-blue);
+}
+
+.method-badge {
+  display: inline-block;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+}
+
+.type-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #10b981;
+}
+
+.page-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+  gap: 16px;
+}
+
+.page-nav-link {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  transition: all 0.15s ease;
+  min-width: 180px;
+}
+
+.page-nav-link:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-secondary);
+  transform: translateY(-1px);
+}
+
+.page-nav-dir {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.page-nav-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   DAY-1 PRODUCTIVITY CHEAT SHEET & ARCHITECTURE FLOW
+   ========================================================================== */
+.architecture-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.flow-step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.flow-step-card:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.flow-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nandi-blue);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-card h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.flow-step-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.flow-step-features li {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.flow-step-features li::before {
+  content: "✔";
+  color: #10b981;
+  font-weight: bold;
+}
+
+.day-one-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.day-one-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+}
+
+.day-one-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.day-one-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.day-one-card pre {
+  margin: 0.65rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.day-one-card pre code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #f1f5f9 !important;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  display: block;
+}
+
+.code-comment { color: #94a3b8 !important; font-style: italic; }
+.code-keyword { color: #c084fc !important; font-weight: 600; }
+.code-string  { color: #34d399 !important; }
+.code-number  { color: #fbbf24 !important; }
+.code-prop    { color: #93c5fd !important; }
+.code-fn      { color: #38bdf8 !important; }
+
+.day-one-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vs-badge-old {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vs-badge-new {
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+
+/* ── Multi-page extra styles ────────────────────────────────────────── */
+.topnav { display:flex; gap:0.25rem; align-items:center; }
+.topnav-link {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.topnav-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.topnav-link.active { background: rgba(59,130,246,0.1); color: var(--nandi-blue); font-weight:600; }
+
+/* Hero section for landing */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1445 100%);
+  color: #f8fafc;
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(59,130,246,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge-row { display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 14px; border-radius:9999px;
+  font-size:0.8rem; font-weight:600;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.06);
+  color:#e2e8f0;
+}
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: #94a3b8;
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+.hero-cta-row { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.hero-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem; font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.hero-btn-primary { background:#3b82f6; color:#fff; }
+.hero-btn-primary:hover { background:#2563eb; transform:translateY(-2px); box-shadow:0 8px 24px rgba(59,130,246,0.35); }
+.hero-btn-outline { background:rgba(255,255,255,0.06); color:#e2e8f0; border:1px solid rgba(255,255,255,0.2); }
+.hero-btn-outline:hover { background:rgba(255,255,255,0.12); transform:translateY(-2px); }
+
+/* Feature cards grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.feature-card:hover {
+  border-color: var(--nandi-blue-light);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.12);
+  transform: translateY(-3px);
+}
+.feature-card-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem;
+}
+.feature-card-title { font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+.feature-card-desc { font-size:0.875rem; color:var(--text-secondary); line-height:1.55; }
+.feature-card-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:auto; }
+.feature-card-tag {
+  font-size:0.72rem; font-weight:500; padding:2px 8px;
+  border-radius:4px; background:var(--bg-secondary);
+  color:var(--text-muted); border:1px solid var(--border);
+}
+
+/* Stats strip */
+.stats-strip {
+  display: flex;
+  gap: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.stat-item {
+  flex: 1;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--nandi-blue); letter-spacing:-0.04em; }
+.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top:2px; }
+
+/* Page hero (sub-pages) */
+.page-hero {
+  padding: 3.5rem 2.5rem 3rem;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.05) 0%, rgba(248, 250, 252, 0.95) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .page-hero {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.45) 100%);
+}
+.page-hero-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.page-hero-content { display: flex; flex-direction: column; gap: 0.75rem; }
+.page-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nandi-blue);
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+.page-hero-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.035em; color: var(--text-primary); line-height: 1.15; }
+.page-hero-subtitle { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.6; max-width: 680px; }
+.page-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.hero-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.hero-action-primary { background: var(--nandi-blue); color: #fff; }
+.hero-action-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.hero-action-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+.hero-action-secondary:hover { background: var(--bg-secondary); border-color: var(--nandi-blue); transform: translateY(-1px); }
+
+.hero-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+.hero-chapter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.hero-chapter-card:hover {
+  border-color: var(--nandi-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+  background: var(--bg-secondary);
+}
+.hero-chapter-card .num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--nandi-blue);
+  font-family: var(--font-mono);
+}
+.hero-chapter-card .title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.hero-chapter-card .desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .page-hero-container { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+/* Doc section */
+.doc-section { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+.doc-section:last-child { border-bottom: none; }
+.doc-section h2 { font-size:1.75rem; font-weight:800; letter-spacing:-0.025em; margin-bottom:1rem; color:var(--text-primary); }
+.doc-section h3 { font-size:1.2rem; font-weight:700; margin:1.5rem 0 0.75rem; color:var(--text-primary); }
+.doc-section h4 { font-size:1rem; font-weight:700; margin:1.25rem 0 0.5rem; color:var(--text-primary); }
+.doc-section p { color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section ul, .doc-section ol { padding-left:1.5rem; color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section li { margin-bottom:0.3rem; }
+.doc-section table { width:100%; border-collapse:collapse; }
+.doc-section th { text-align:left; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding:0.6rem 0.75rem; border-bottom:2px solid var(--border); background:var(--bg-secondary); }
+.doc-section td { padding:0.65rem 0.75rem; border-bottom:1px solid var(--border); font-size:0.9rem; vertical-align:top; }
+.doc-section tr:last-child td { border-bottom:none; }
+code { font-family:var(--font-mono); font-size:0.875em; background:var(--bg-secondary); padding:2px 6px; border-radius:4px; border:1px solid var(--border); color:var(--nandi-blue); }
+.ref-table { font-size:0.875rem; }
+.ref-table th, .ref-table td { padding:0.55rem 0.75rem; }
+.table-wrapper { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); margin:1rem 0; }
+
+/* Docs layout */
+.docs-layout { display:flex; min-height:calc(100vh - var(--header-height)); }
+.docs-sidebar {
+  width:var(--sidebar-width); flex-shrink:0;
+  background:var(--bg-sidebar); border-right:1px solid var(--border);
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 0;
+}
+.docs-main { flex:1; max-width:calc(100% - var(--sidebar-width) - var(--toc-width)); padding:0 2.5rem 4rem; min-width:0; }
+.docs-toc {
+  width:var(--toc-width); flex-shrink:0;
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 1rem;
+  border-left:1px solid var(--border);
+}
+.toc-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.75rem; padding:0 0.5rem; }
+.toc-link {
+  display:block; padding:0.3rem 0.5rem; font-size:0.83rem; color:var(--text-muted);
+  text-decoration:none; border-radius:4px; transition:all 0.15s; border-left:2px solid transparent; margin-bottom:2px;
+}
+.toc-link:hover { color:var(--text-primary); background:var(--bg-secondary); }
+.toc-link.active { color:var(--nandi-blue); border-left-color:var(--nandi-blue); background:rgba(59,130,246,0.05); }
+.toc-link.toc-h3 { padding-left:1.25rem; font-size:0.8rem; }
+.sidebar-group { margin-bottom:1.5rem; }
+.sidebar-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); padding:0 1.25rem; margin-bottom:0.5rem; }
+.sidebar-link {
+  display:flex; align-items:center; gap:8px;
+  padding:0.45rem 1.25rem; font-size:0.875rem; color:var(--text-secondary);
+  text-decoration:none; transition:all 0.15s; border-left:2px solid transparent;
+}
+.sidebar-link:hover { color:var(--text-primary); background:var(--bg-secondary); border-left-color:var(--border); }
+.sidebar-link.active { color:var(--nandi-blue); background:rgba(59,130,246,0.06); border-left-color:var(--nandi-blue); font-weight:600; }
+.sidebar-num { font-size:0.72rem; font-weight:700; color:var(--text-muted); min-width:20px; }
+
+@media (max-width:1024px) {
+  .docs-toc { display:none; }
+  .docs-main { max-width:100%; }
+}
+@media (max-width:768px) {
+  .docs-sidebar { display:none; }
+  .docs-sidebar.open { display:block; position:fixed; z-index:200; top:var(--header-height); left:0; bottom:0; box-shadow:var(--shadow-lg); }
+  .docs-main { padding:0 1rem 4rem; }
+  .topnav { display:none; }
+  .stats-strip { flex-wrap:wrap; }
+  .stat-item { min-width:120px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="brand-wrapper">
+    <img src="/assets/logo-light.jpg" class="brand-logo-img" id="brand-logo" alt="NANDI">
+    <div class="brand-text">
+      <span class="brand-title">NANDI <span class="brand-version">v2.0</span></span>
+      <span style="font-size:0.72rem;color:var(--text-muted);">Framework for TypeScript</span>
+    </div>
+  </a>
+  <div class="header-center">
+    <nav class="topnav"><a href="/" class="topnav-link active">Home</a><a href="/getting-started" class="topnav-link">Getting Started</a><a href="/entities-ui" class="topnav-link">Entities & UI</a><a href="/storage-security" class="topnav-link">Storage & Security</a><a href="/async-realtime" class="topnav-link">Async & Realtime</a><a href="/data-tools" class="topnav-link">Data & Tools</a><a href="/reports-ai" class="topnav-link">Reports & AI</a></nav>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle-btn" id="theme-toggle" title="Toggle theme">🌙</button>
+    <a href="http://localhost:8090/studio" target="_blank" class="github-btn">Studio ↗</a>
+    <button class="icon-btn" id="menu-toggle" title="Menu" style="display:none">☰</button>
+  </div>
+</header>
+
+
+<main>
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="hero-badge-row">
+      <span class="hero-badge">🚀 TypeScript Native</span>
+      <span class="hero-badge">⚡ Minimal Core Dependencies</span>
+      <span class="hero-badge">🔒 5-Level RBAC Built-in</span>
+      <span class="hero-badge">🏥 Production at Blood Banks</span>
+      <span class="hero-badge">📦 Node.js 18+</span>
+    </div>
+    <h1 class="hero-title">NANDI Framework</h1>
+    <p class="hero-subtitle">The metadata-driven TypeScript application framework that gives you DocStatus workflows, immutable schemas, fixed-point math, enterprise RBAC, real-time WebSockets, and 28 production-ready systems — all without a single external runtime dependency.</p>
+    <div class="hero-cta-row">
+      <a href="/getting-started" class="hero-btn hero-btn-primary">📖 Read the Docs</a>
+      <a href="/getting-started#quickstart" class="hero-btn hero-btn-outline">⚡ 2-Min Quickstart</a>
+      <a href="http://localhost:8090/studio" target="_blank" class="hero-btn hero-btn-outline">🧪 Open Studio ↗</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div style="max-width:1100px;margin:0 auto;padding:2rem 2rem 0;">
+    <div class="stats-strip">
+      <div class="stat-item"><div class="stat-value">28</div><div class="stat-label">Production Systems</div></div>
+      <div class="stat-item"><div class="stat-value">0</div><div class="stat-label">External Runtime Deps</div></div>
+      <div class="stat-item"><div class="stat-value">5</div><div class="stat-label">RBAC Trust Levels</div></div>
+      <div class="stat-item"><div class="stat-value">FTS5</div><div class="stat-label">Full-Text Search</div></div>
+      <div class="stat-item"><div class="stat-value">3</div><div class="stat-label">DB Adapters (SQLite/PG/MySQL)</div></div>
+      <div class="stat-item"><div class="stat-value">MCP</div><div class="stat-label">AI Model Context Protocol</div></div>
+    </div>
+  </div>
+
+  <!-- DOCUMENTATION SECTIONS GRID -->
+  <div style="max-width:1100px;margin:0 auto;padding:2rem;">
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;letter-spacing:-0.025em;">Documentation</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Six comprehensive guides covering every aspect of the framework. Built in the CodeIgniter style — easy to read, easy to follow.</p>
+
+    <div class="feature-grid">
+      <a href="/getting-started" class="feature-card">
+        <div class="feature-card-icon" style="background:#dbeafe;">🚀</div>
+        <div class="feature-card-title">Getting Started</div>
+        <div class="feature-card-desc">Philosophy, 2-minute quickstart, CLI reference, step-by-step Hospital App tutorial, and the complete <code>app.conf</code> configuration reference.</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 1–5</span>
+          <span class="feature-card-tag">Tutorial</span>
+          <span class="feature-card-tag">CLI</span>
+          <span class="feature-card-tag">Config</span>
+        </div>
+      </a>
+
+      <a href="/entities-ui" class="feature-card">
+        <div class="feature-card-icon" style="background:#f3e8ff;">🏗️</div>
+        <div class="feature-card-title">Entities, UI & Engines</div>
+        <div class="feature-card-desc">Entity Metamodels, Visual Builder at <code>/builder</code>, Studio Console at <code>/studio</code>, DocStatus lifecycle, Workflow State Machine, NandiDecimal math, pure TS Barcode/QR generator, and unified Payments.</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 6–11</span>
+          <span class="feature-card-tag">Metamodels</span>
+          <span class="feature-card-tag">Barcode & QR</span>
+          <span class="feature-card-tag">Payments</span>
+        </div>
+      </a>
+
+      <a href="/storage-security" class="feature-card">
+        <div class="feature-card-icon" style="background:#dcfce7;">🔒</div>
+        <div class="feature-card-title">Storage & Security</div>
+        <div class="feature-card-desc">Multi-database engine switcher (SQLite, Postgres, MySQL) with live ping & hot-swap, SSRF/AST protection, 5-tier Auth+RBAC, customer Phone/Email OTP, DPDP outbox, and audit trail with time-travel queries.</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 12–16</span>
+          <span class="feature-card-tag">DB Switcher</span>
+          <span class="feature-card-tag">Customer OTP</span>
+          <span class="feature-card-tag">Audit</span>
+        </div>
+      </a>
+
+      <a href="/async-realtime" class="feature-card">
+        <div class="feature-card-icon" style="background:#fef3c7;">⚡</div>
+        <div class="feature-card-title">Async & Realtime</div>
+        <div class="feature-card-desc">Job queues, cron scheduler, WebSocket pub/sub rooms, SQLite FTS5 universal search, multi-channel notification dispatcher (SMS, WhatsApp, FCM Push), and runtime SMS Gateway Switcher (MSG91, Twilio).</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 17–20</span>
+          <span class="feature-card-tag">Cron</span>
+          <span class="feature-card-tag">WebSockets</span>
+          <span class="feature-card-tag">SMS Gateway</span>
+        </div>
+      </a>
+
+      <a href="/data-tools" class="feature-card">
+        <div class="feature-card-icon" style="background:#ffe4e6;">🗄️</div>
+        <div class="feature-card-title">Data & Tools</div>
+        <div class="feature-card-desc">Multi-tenancy with row-level isolation, i18n translations, backup/restore/CSV export, Testing Sandbox with fake data, and S3-compatible file storage.</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 20–23</span>
+          <span class="feature-card-tag">Multi-Tenant</span>
+          <span class="feature-card-tag">Backup</span>
+          <span class="feature-card-tag">Testing</span>
+        </div>
+      </a>
+
+      <a href="/reports-ai" class="feature-card">
+        <div class="feature-card-icon" style="background:#ecfdf5;">📊</div>
+        <div class="feature-card-title">Reports & AI</div>
+        <div class="feature-card-desc">Print formats with Jinja-style templates, analytics with pivots and charts, MCP AI Server for Gemini/Claude tool calls, Blood Bank case study, and OpenAPI 3.0.</div>
+        <div class="feature-card-tags">
+          <span class="feature-card-tag">Chapter 24–28</span>
+          <span class="feature-card-tag">MCP AI</span>
+          <span class="feature-card-tag">OpenAPI</span>
+          <span class="feature-card-tag">Blood Bank</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2-MIN QUICKSTART TEASER -->
+  <div style="max-width:1100px;margin:0 auto;padding:0 2rem 2rem;">
+    <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;">
+      <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem;">⚡ 2-Minute Quickstart</h3>
+      <div class="code-wrapper">
+        <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+        <pre><code># 1. Install NANDI CLI
+npm install -g @nandi/cli
+
+# 2. Create a new project
+nandi new my-clinic --template=healthcare
+cd my-clinic
+
+# 3. Define your first entity (Patient)
+nandi make:entity Patient \
+  --fields="name:string,dob:date,blood_group:BloodGroup,status:DocStatus"
+
+# 4. Start the dev server
+nandi dev
+# → http://localhost:8090
+# → http://localhost:8090/studio   (Visual Studio Console)
+# → http://localhost:8090/builder  (Entity Builder UI)</code></pre>
+      </div>
+      <p style="color:var(--text-secondary);font-size:0.875rem;margin-top:0.75rem;">That's it. NANDI auto-generates REST endpoints, Studio UI, OpenAPI docs, RBAC guards, and audit trail. <a href="/getting-started#quickstart" style="color:var(--nandi-blue);font-weight:600;">Full tutorial →</a></p>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE OVERVIEW -->
+  <div style="max-width:1100px;margin:0 auto;padding:0 2rem 3rem;">
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;letter-spacing:-0.025em;">How NANDI Works</h2>
+    <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Every application is built from composable, metadata-driven layers.</p>
+
+    <div class="architecture-flow">
+      <div class="flow-step-card">
+        <div class="flow-step-num">1</div>
+        <h4>Define Schema (app.conf)</h4>
+        <p>Declare entities, fields, field types, DocStatus, and relationships in a human-readable TOML/JSON config.</p>
+        <ul class="flow-step-features">
+          <li>Immutable, version-controlled schemas</li>
+          <li>Automatic migration generation</li>
+          <li>Custom NandiDecimal field types</li>
+        </ul>
+      </div>
+      <div class="flow-step-card">
+        <div class="flow-step-num">2</div>
+        <h4>Repository + Service Layer</h4>
+        <p>NANDI generates a strongly-typed BaseRepository and Service with full CRUD, keyset pagination, and streaming.</p>
+        <ul class="flow-step-features">
+          <li>Zero SQL boilerplate</li>
+          <li>Keyset pagination (no OFFSET)</li>
+          <li>Streaming large datasets</li>
+        </ul>
+      </div>
+      <div class="flow-step-card">
+        <div class="flow-step-num">3</div>
+        <h4>DocStatus Workflow</h4>
+        <p>Every document follows a strict lifecycle: Draft → Submitted → Amended → Cancelled, with transition hooks and audit trails.</p>
+        <ul class="flow-step-features">
+          <li>Immutable Audited DocStatus</li>
+          <li>Workflow State Machine</li>
+          <li>Immutable submitted records</li>
+        </ul>
+      </div>
+      <div class="flow-step-card">
+        <div class="flow-step-num">4</div>
+        <h4>RBAC + Studio UI</h4>
+        <p>5-tier RBAC (System Administrator, Manager, User, Read Only, Guest) with per-DocType permissions and a beautiful Studio console.</p>
+        <ul class="flow-step-features">
+          <li>JWT + Session auth</li>
+          <li>Field-level read/write control</li>
+          <li>Studio at /studio</li>
+        </ul>
+      </div>
+      <div class="flow-step-card">
+        <div class="flow-step-num">5</div>
+        <h4>REST API + OpenAPI</h4>
+        <p>Every entity gets auto-generated REST endpoints following OpenAPI 3.0, with validation, error handling, and rate limiting.</p>
+        <ul class="flow-step-features">
+          <li>GET, POST, PUT, DELETE</li>
+          <li>OpenAPI 3.0 spec at /api/v1/openapi.json</li>
+          <li>Request validation built-in</li>
+        </ul>
+      </div>
+      <div class="flow-step-card">
+        <div class="flow-step-num">6</div>
+        <h4>Observability + AI</h4>
+        <p>Structured audit logs, time-travel queries, MCP AI server for Gemini/Claude integration, and FTS5 full-text search.</p>
+        <ul class="flow-step-features">
+          <li>Every change audited</li>
+          <li>Time-travel: AS OF queries</li>
+          <li>AI tool call protocol (MCP)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer style="background:var(--bg-secondary);border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+  <div style="max-width:640px;margin:0 auto;">
+    <strong style="color:var(--text-primary);">NANDI Framework</strong> v2.0 &nbsp;·&nbsp;
+    TypeScript &nbsp;·&nbsp; Node.js Native &nbsp;·&nbsp; SQLite / PostgreSQL / MySQL &nbsp;·&nbsp;
+    <a href="http://localhost:8090" target="_blank" style="color:var(--nandi-blue);">Blood Bank Demo ↗</a> &nbsp;·&nbsp;
+    <a href="http://localhost:8090/api/v1/openapi.json" target="_blank" style="color:var(--nandi-blue);">OpenAPI ↗</a>
+    <br><br>
+    Open Source under the <strong>MIT License</strong>. Built with minimal core dependencies (zod only; database drivers optional).
+  </div>
+</footer>
+
+<script src="/app.js"></script>
+<script>
+// Multi-page active sidebar link
+(function(){
+  document.querySelectorAll('.sidebar-link').forEach(function(link){
+    if(link.getAttribute('href') === window.location.hash || link.getAttribute('href') === window.location.pathname+window.location.hash) {
+      link.classList.add('active');
+    }
+  });
+  // Logo theme sync
+  const stored = localStorage.getItem('nandi_docs_theme') || (window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const logo = document.getElementById('brand-logo');
+  if(logo) logo.src = stored==='dark'?'/assets/logo-dark.jpg':'/assets/logo-light.jpg';
+})();
+</script>
+</body>
+</html>

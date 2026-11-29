@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entity": "ReceiptItem",
+  "label": "Billing Receipt Item",
+  "module": "blood_bank",
+  "table_name": "receipt_items",
+  "docstatus_enabled": true,
+  "fields": [
+    { "key": "receipt_no", "label": "Receipt Number", "type": "string", "required": true },
+    { "key": "blood_request_id", "label": "Blood Request ID", "type": "string", "required": true },
+    { "key": "charge_code", "label": "Charge Code", "type": "string", "required": true },
+    { "key": "description", "label": "Description", "type": "string", "required": true },
+    { "key": "quantity", "label": "Quantity", "type": "number", "default": 1 },
+    { "key": "rate", "label": "Unit Rate (INR)", "type": "decimal", "required": true },
+    { "key": "concession_percent", "label": "Concession (%)", "type": "decimal", "default": 0 },
+    { "key": "amount", "label": "Net Amount (INR)", "type": "decimal", "required": true },
+    { "key": "waiver_reason", "label": "Concession / Waiver Reason", "type": "string" }
+  ]
+}

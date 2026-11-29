@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storage & Security — NANDI Framework</title>
+  <meta name="description" content="NANDI Framework Storage & Security — Database adapters, keyset pagination, SSRF guard, Auth+RBAC, DPDP compliance, audit trail with time-travel.">
+  <link rel="stylesheet" href="/app.css">
+  <style id="inlined-app-styles">/* ==========================================================================
+   NANDI FRAMEWORK — MODERN DOCUMENTATION DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Light Theme Palette */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --border: #e2e8f0;
+  --border-focus: #3b82f6;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+  
+  /* Brand Accents */
+  --nandi-blue: #1e40af;
+  --nandi-blue-light: #3b82f6;
+  --nandi-kesari: #d97706; /* Amber Saffron Accent */
+  --nandi-kesari-light: #f59e0b;
+  --nandi-green: #10b981;
+  --nandi-red: #ef4444;
+
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --bg-code: #0f172a;
+  --sidebar-width: 290px;
+  --toc-width: 240px;
+  --header-height: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #090d16;
+  --bg-secondary: #0f172a;
+  --bg-card: #131d31;
+  --bg-sidebar: #0b1120;
+  --bg-glass: rgba(11, 17, 32, 0.88);
+  --border: #1e293b;
+  --border-focus: #60a5fa;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #0f172a;
+
+  --nandi-blue: #38bdf8;
+  --nandi-blue-light: #60a5fa;
+  --nandi-kesari: #f59e0b;
+  --nandi-kesari-light: #fbbf24;
+  --code-bg: #030712;
+  --code-text: #f1f5f9;
+  --bg-code: #030712;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   NAVIGATION HEADER (GLASSMORPHIC)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.brand-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-devanagari {
+  font-weight: 600;
+  color: var(--nandi-kesari);
+  font-size: 0.95em;
+}
+
+.brand-version {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.1);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.header-center {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 2rem;
+}
+
+.search-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.search-button:hover {
+  border-color: var(--border-focus);
+  color: var(--text-secondary);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.search-keybind {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-toggle-btn, .github-btn {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.theme-toggle-btn:hover, .github-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--border-focus);
+}
+
+.menu-toggle-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   DOCUMENTATION LAYOUT
+   ========================================================================== */
+.docs-container {
+  display: flex;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Sidebar Navigation */
+.docs-sidebar {
+  width: var(--sidebar-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1.2rem;
+  background-color: var(--bg-sidebar);
+  flex-shrink: 0;
+}
+
+.sidebar-group {
+  margin-bottom: 1.75rem;
+}
+
+.sidebar-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+  padding-left: 0.5rem;
+}
+
+.sidebar-nav {
+  list-style: none;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+
+.sidebar-link:hover {
+  color: var(--text-primary);
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+.sidebar-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  background-color: rgba(59, 130, 246, 0.12);
+  border-left: 3px solid var(--nandi-blue);
+}
+
+.nav-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.nav-badge.new {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--nandi-green);
+}
+
+.nav-badge.core {
+  background: rgba(217, 119, 6, 0.15);
+  color: var(--nandi-kesari);
+}
+
+/* Main Documentation Article */
+.docs-main {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 3.5rem 5rem 3.5rem;
+}
+
+/* Right Table of Contents */
+.docs-toc {
+  width: var(--toc-width);
+  height: calc(100vh - var(--header-height));
+  position: sticky;
+  top: var(--header-height);
+  overflow-y: auto;
+  padding: 2rem 1.5rem 2rem 1rem;
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.toc-nav {
+  list-style: none;
+}
+
+.toc-link {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.3rem 0;
+  transition: color 0.15s;
+  line-height: 1.4;
+}
+
+.toc-link:hover {
+  color: var(--text-primary);
+}
+
+.toc-link.active {
+  color: var(--nandi-blue);
+  font-weight: 600;
+  padding-left: 0.4rem;
+  border-left: 2px solid var(--nandi-blue);
+}
+
+/* ==========================================================================
+   DOCUMENTATION TYPOGRAPHY & COMPONENTS
+   ========================================================================== */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.06) 0%, rgba(217, 119, 6, 0.06) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  margin-bottom: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero-text h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.hero-text .subtitle {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-image-wrapper {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.hero-logo-img {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--radius-lg);
+  object-fit: contain;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  background: var(--bg-card);
+  padding: 8px;
+}
+
+.section-anchor {
+  margin-top: 3.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h3.sub-anchor {
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin-bottom: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+ul, ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Callouts / Alerts */
+.callout {
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+  background-color: var(--bg-secondary);
+}
+
+.callout.note {
+  border-color: var(--nandi-blue);
+  background-color: rgba(59, 130, 246, 0.06);
+}
+
+.callout.tip {
+  border-color: var(--nandi-green);
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.callout.warning {
+  border-color: var(--nandi-kesari);
+  background-color: rgba(217, 119, 6, 0.06);
+}
+
+.callout.important {
+  border-color: #8b5cf6;
+  background-color: rgba(139, 92, 246, 0.06);
+}
+
+.callout-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.callout.note .callout-title { color: var(--nandi-blue); }
+.callout.tip .callout-title { color: var(--nandi-green); }
+.callout.warning .callout-title { color: var(--nandi-kesari); }
+.callout.important .callout-title { color: #8b5cf6; }
+
+.callout p {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+
+/* Code Blocks */
+.code-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.copy-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #cbd5e1;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.copy-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+pre {
+  padding: 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--code-text);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.18em 0.4em;
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--nandi-blue);
+}
+
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* Tables */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+th {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+/* Comparison Matrix Cards */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.comparison-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.comparison-card.nandi-card {
+  border-color: var(--nandi-blue);
+  background: linear-gradient(to bottom, rgba(59, 130, 246, 0.04), var(--bg-card));
+}
+
+.comparison-card h4 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   COMMAND PALETTE / SEARCH MODAL
+   ========================================================================== */
+.search-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+}
+
+.search-modal-backdrop.active {
+  display: flex;
+}
+
+.search-modal {
+  width: 100%;
+  max-width: 620px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-input-wrapper {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.search-results {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.search-item {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background 0.15s;
+}
+
+.search-item:hover, .search-item.highlighted {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.search-item-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.search-item-category {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .docs-toc {
+    display: none;
+  }
+  .docs-main {
+    padding: 2.5rem 2rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .menu-toggle-btn {
+    display: block;
+  }
+  .docs-sidebar {
+    display: none;
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 80%;
+    max-width: 320px;
+    height: calc(100vh - var(--header-height));
+    z-index: 150;
+    box-shadow: var(--shadow-lg);
+  }
+  .docs-sidebar.open {
+    display: block;
+  }
+  .hero-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero-badges {
+    justify-content: center;
+  }
+  .header-center {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   CODEIGNITER USER GUIDE INSPIRED STYLING EXTENSIONS
+   ========================================================================== */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb-bar a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb-bar a:hover {
+  color: var(--nandi-blue);
+}
+
+.method-badge {
+  display: inline-block;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--nandi-blue);
+}
+
+.type-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #10b981;
+}
+
+.page-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+  gap: 16px;
+}
+
+.page-nav-link {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  transition: all 0.15s ease;
+  min-width: 180px;
+}
+
+.page-nav-link:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-secondary);
+  transform: translateY(-1px);
+}
+
+.page-nav-dir {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.page-nav-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   DAY-1 PRODUCTIVITY CHEAT SHEET & ARCHITECTURE FLOW
+   ========================================================================== */
+.architecture-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.flow-step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.flow-step-card:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.flow-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nandi-blue);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-card h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.flow-step-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+.flow-step-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.flow-step-features li {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.flow-step-features li::before {
+  content: "✔";
+  color: #10b981;
+  font-weight: bold;
+}
+
+.day-one-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.day-one-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+}
+
+.day-one-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.day-one-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.day-one-card pre {
+  margin: 0.65rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.day-one-card pre code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #f1f5f9 !important;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  display: block;
+}
+
+.code-comment { color: #94a3b8 !important; font-style: italic; }
+.code-keyword { color: #c084fc !important; font-weight: 600; }
+.code-string  { color: #34d399 !important; }
+.code-number  { color: #fbbf24 !important; }
+.code-prop    { color: #93c5fd !important; }
+.code-fn      { color: #38bdf8 !important; }
+
+.day-one-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vs-badge-old {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vs-badge-new {
+  background: #dcfce7;
+  color: #166534;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+
+/* ── Multi-page extra styles ────────────────────────────────────────── */
+.topnav { display:flex; gap:0.25rem; align-items:center; }
+.topnav-link {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.topnav-link:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.topnav-link.active { background: rgba(59,130,246,0.1); color: var(--nandi-blue); font-weight:600; }
+
+/* Hero section for landing */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1445 100%);
+  color: #f8fafc;
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(59,130,246,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge-row { display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 14px; border-radius:9999px;
+  font-size:0.8rem; font-weight:600;
+  border:1px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.06);
+  color:#e2e8f0;
+}
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: #94a3b8;
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.6;
+}
+.hero-cta-row { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.hero-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem; font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.hero-btn-primary { background:#3b82f6; color:#fff; }
+.hero-btn-primary:hover { background:#2563eb; transform:translateY(-2px); box-shadow:0 8px 24px rgba(59,130,246,0.35); }
+.hero-btn-outline { background:rgba(255,255,255,0.06); color:#e2e8f0; border:1px solid rgba(255,255,255,0.2); }
+.hero-btn-outline:hover { background:rgba(255,255,255,0.12); transform:translateY(-2px); }
+
+/* Feature cards grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.feature-card:hover {
+  border-color: var(--nandi-blue-light);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.12);
+  transform: translateY(-3px);
+}
+.feature-card-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem;
+}
+.feature-card-title { font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+.feature-card-desc { font-size:0.875rem; color:var(--text-secondary); line-height:1.55; }
+.feature-card-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:auto; }
+.feature-card-tag {
+  font-size:0.72rem; font-weight:500; padding:2px 8px;
+  border-radius:4px; background:var(--bg-secondary);
+  color:var(--text-muted); border:1px solid var(--border);
+}
+
+/* Stats strip */
+.stats-strip {
+  display: flex;
+  gap: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 2rem 0;
+}
+.stat-item {
+  flex: 1;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--nandi-blue); letter-spacing:-0.04em; }
+.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top:2px; }
+
+/* Page hero (sub-pages) */
+.page-hero {
+  padding: 3.5rem 2.5rem 3rem;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.05) 0%, rgba(248, 250, 252, 0.95) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .page-hero {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 27, 75, 0.45) 100%);
+}
+.page-hero-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.page-hero-content { display: flex; flex-direction: column; gap: 0.75rem; }
+.page-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nandi-blue);
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+.page-hero-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -0.035em; color: var(--text-primary); line-height: 1.15; }
+.page-hero-subtitle { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.6; max-width: 680px; }
+.page-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.hero-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.hero-action-primary { background: var(--nandi-blue); color: #fff; }
+.hero-action-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.hero-action-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+.hero-action-secondary:hover { background: var(--bg-secondary); border-color: var(--nandi-blue); transform: translateY(-1px); }
+
+.hero-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+.hero-chapter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.hero-chapter-card:hover {
+  border-color: var(--nandi-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+  background: var(--bg-secondary);
+}
+.hero-chapter-card .num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--nandi-blue);
+  font-family: var(--font-mono);
+}
+.hero-chapter-card .title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.hero-chapter-card .desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .page-hero-container { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+/* Doc section */
+.doc-section { padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+.doc-section:last-child { border-bottom: none; }
+.doc-section h2 { font-size:1.75rem; font-weight:800; letter-spacing:-0.025em; margin-bottom:1rem; color:var(--text-primary); }
+.doc-section h3 { font-size:1.2rem; font-weight:700; margin:1.5rem 0 0.75rem; color:var(--text-primary); }
+.doc-section h4 { font-size:1rem; font-weight:700; margin:1.25rem 0 0.5rem; color:var(--text-primary); }
+.doc-section p { color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section ul, .doc-section ol { padding-left:1.5rem; color:var(--text-secondary); line-height:1.75; margin-bottom:0.85rem; }
+.doc-section li { margin-bottom:0.3rem; }
+.doc-section table { width:100%; border-collapse:collapse; }
+.doc-section th { text-align:left; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding:0.6rem 0.75rem; border-bottom:2px solid var(--border); background:var(--bg-secondary); }
+.doc-section td { padding:0.65rem 0.75rem; border-bottom:1px solid var(--border); font-size:0.9rem; vertical-align:top; }
+.doc-section tr:last-child td { border-bottom:none; }
+code { font-family:var(--font-mono); font-size:0.875em; background:var(--bg-secondary); padding:2px 6px; border-radius:4px; border:1px solid var(--border); color:var(--nandi-blue); }
+.ref-table { font-size:0.875rem; }
+.ref-table th, .ref-table td { padding:0.55rem 0.75rem; }
+.table-wrapper { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); margin:1rem 0; }
+
+/* Docs layout */
+.docs-layout { display:flex; min-height:calc(100vh - var(--header-height)); }
+.docs-sidebar {
+  width:var(--sidebar-width); flex-shrink:0;
+  background:var(--bg-sidebar); border-right:1px solid var(--border);
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 0;
+}
+.docs-main { flex:1; max-width:calc(100% - var(--sidebar-width) - var(--toc-width)); padding:0 2.5rem 4rem; min-width:0; }
+.docs-toc {
+  width:var(--toc-width); flex-shrink:0;
+  position:sticky; top:var(--header-height); height:calc(100vh - var(--header-height));
+  overflow-y:auto; padding:1.5rem 1rem;
+  border-left:1px solid var(--border);
+}
+.toc-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.75rem; padding:0 0.5rem; }
+.toc-link {
+  display:block; padding:0.3rem 0.5rem; font-size:0.83rem; color:var(--text-muted);
+  text-decoration:none; border-radius:4px; transition:all 0.15s; border-left:2px solid transparent; margin-bottom:2px;
+}
+.toc-link:hover { color:var(--text-primary); background:var(--bg-secondary); }
+.toc-link.active { color:var(--nandi-blue); border-left-color:var(--nandi-blue); background:rgba(59,130,246,0.05); }
+.toc-link.toc-h3 { padding-left:1.25rem; font-size:0.8rem; }
+.sidebar-group { margin-bottom:1.5rem; }
+.sidebar-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); padding:0 1.25rem; margin-bottom:0.5rem; }
+.sidebar-link {
+  display:flex; align-items:center; gap:8px;
+  padding:0.45rem 1.25rem; font-size:0.875rem; color:var(--text-secondary);
+  text-decoration:none; transition:all 0.15s; border-left:2px solid transparent;
+}
+.sidebar-link:hover { color:var(--text-primary); background:var(--bg-secondary); border-left-color:var(--border); }
+.sidebar-link.active { color:var(--nandi-blue); background:rgba(59,130,246,0.06); border-left-color:var(--nandi-blue); font-weight:600; }
+.sidebar-num { font-size:0.72rem; font-weight:700; color:var(--text-muted); min-width:20px; }
+
+@media (max-width:1024px) {
+  .docs-toc { display:none; }
+  .docs-main { max-width:100%; }
+}
+@media (max-width:768px) {
+  .docs-sidebar { display:none; }
+  .docs-sidebar.open { display:block; position:fixed; z-index:200; top:var(--header-height); left:0; bottom:0; box-shadow:var(--shadow-lg); }
+  .docs-main { padding:0 1rem 4rem; }
+  .topnav { display:none; }
+  .stats-strip { flex-wrap:wrap; }
+  .stat-item { min-width:120px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a href="/" class="brand-wrapper">
+    <img src="/assets/logo-light.jpg" class="brand-logo-img" id="brand-logo" alt="NANDI">
+    <div class="brand-text">
+      <span class="brand-title">NANDI <span class="brand-version">v2.0</span></span>
+      <span style="font-size:0.72rem;color:var(--text-muted);">Framework for TypeScript</span>
+    </div>
+  </a>
+  <div class="header-center">
+    <nav class="topnav"><a href="/" class="topnav-link">Home</a><a href="/getting-started" class="topnav-link">Getting Started</a><a href="/entities-ui" class="topnav-link">Entities & UI</a><a href="/storage-security" class="topnav-link active">Storage & Security</a><a href="/async-realtime" class="topnav-link">Async & Realtime</a><a href="/data-tools" class="topnav-link">Data & Tools</a><a href="/reports-ai" class="topnav-link">Reports & AI</a></nav>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle-btn" id="theme-toggle" title="Toggle theme">🌙</button>
+    <a href="http://localhost:8090/studio" target="_blank" class="github-btn">Studio ↗</a>
+    <button class="icon-btn" id="menu-toggle" title="Menu" style="display:none">☰</button>
+  </div>
+</header>
+
+
+<div class="page-hero">
+  <div class="page-hero-container">
+    <div class="page-hero-content">
+      <div class="page-hero-eyebrow">🔒 CHAPTERS 12 – 16 · STORAGE & APPSEC</div>
+      <h1 class="page-hero-title">Storage, Auth & Security</h1>
+      <p class="page-hero-subtitle">Multi-database architecture with SQLite, PostgreSQL, and MySQL. Keyset seek pagination, connection-time SSRF protection, Formula AST sandbox, 5-tier RBAC, and immutable audit trail.</p>
+      <div class="page-hero-actions">
+        <a href="#database" class="hero-action-btn hero-action-primary">🗄️ Database Adapters</a>
+        <a href="#keyset" class="hero-action-btn hero-action-secondary">⏩ Keyset Pagination</a>
+        <a href="#appsec" class="hero-action-btn hero-action-secondary">🛡️ Anti-SSRF Guard</a>
+        <a href="#auth-rbac" class="hero-action-btn hero-action-secondary">👥 5-Tier RBAC</a>
+        <a href="#audit" class="hero-action-btn hero-action-secondary">📜 Audit Trail</a>
+      </div>
+    </div>
+    <div class="hero-chapter-grid">
+      <a href="#database" class="hero-chapter-card">
+        <span class="num">12</span>
+        <span class="title">Database Adapters</span>
+        <span class="desc">SQLite, PostgreSQL, MySQL adapters, keyset seek, streaming</span>
+      </a>
+      <a href="#appsec" class="hero-chapter-card">
+        <span class="num">13</span>
+        <span class="title">AppSec & Sandbox</span>
+        <span class="desc">Connection-time IP pinning SSRF guard, formula AST limits</span>
+      </a>
+      <a href="#auth-rbac" class="hero-chapter-card">
+        <span class="num">14</span>
+        <span class="title">Auth & 5-Tier RBAC</span>
+        <span class="desc">Argon2, JWT tokens, DocType & field permissions</span>
+      </a>
+      <a href="#dpdp" class="hero-chapter-card">
+        <span class="num">15</span>
+        <span class="title">Privacy & DPDP</span>
+        <span class="desc">PII marking, pseudonymization, and transactional outbox</span>
+      </a>
+      <a href="#audit" class="hero-chapter-card">
+        <span class="num">16</span>
+        <span class="title">Audit Trail</span>
+        <span class="desc">Append-only change history and time-travel asOf queries</span>
+      </a>
+    </div>
+  </div>
+</div>
+<div class="docs-layout">
+  
+<nav class="docs-sidebar" id="docs-sidebar">
+  <div class="sidebar-group">
+    <div class="sidebar-title">Storage & Security</div>
+    <a href="#database" class="sidebar-link"><span class="sidebar-num">12</span> Database & Adapters</a>
+    <a href="#appsec" class="sidebar-link"><span class="sidebar-num">13</span> AppSec (SSRF + AST)</a>
+    <a href="#auth-rbac" class="sidebar-link"><span class="sidebar-num">14</span> Auth + RBAC</a>
+    <a href="#dpdp" class="sidebar-link"><span class="sidebar-num">15</span> Privacy & DPDP</a>
+    <a href="#audit" class="sidebar-link"><span class="sidebar-num">16</span> Audit Trail</a>
+  </div>
+  <div class="sidebar-group">
+    <div class="sidebar-title">Navigation</div>
+    <a href="/entities-ui" class="sidebar-link">← Entities & UI</a>
+    <a href="/async-realtime" class="sidebar-link">Async & Realtime →</a>
+  </div>
+</nav>
+  
+<div class="docs-main">
+  
+<section id="database" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Storage & Security › Database</div>
+  <h2>12. Database Adapters, Keyset Pagination & Streaming</h2>
+  
+    <p>NANDI features a <strong>unified multi-database storage architecture</strong> with first-class production adapters for <strong>SQLite</strong> (WAL mode), <strong>PostgreSQL</strong> (with connection pooling and native JSONB), and <strong>MySQL / MariaDB</strong> (InnoDB utf8mb4). The BaseRepository abstracts all SQL behind a fluent TypeScript API. Keyset pagination and streaming are built in across all adapters — no <code>OFFSET</code> ever.</p>
+
+    <h3>Supported Database Adapters</h3>
+    <div class="table-wrapper">
+    <table class="ref-table">
+      <thead><tr><th>Database</th><th>Adapter Class</th><th>Ideal For</th><th>Configuration in <code>app.conf</code></th></tr></thead>
+      <tbody>
+        <tr><td><strong>SQLite</strong> (Default)</td><td><code>SQLiteAdapter</code></td><td>Zero-config development, embedded deployments, single-node services (WAL mode)</td><td><code>adapter = "sqlite"<br>path = "data/app.db"<br>wal_mode = true</code></td></tr>
+        <tr><td><strong>PostgreSQL</strong></td><td><code>PostgresAdapter</code></td><td>Enterprise multi-node clusters, heavy concurrency, distributed replicas</td><td><code>adapter = "postgres"<br>url = "postgresql://user:pass@host:5432/db"<br>pool_size = 20</code></td></tr>
+        <tr><td><strong>MySQL / MariaDB</strong></td><td><code>MySQLAdapter</code></td><td>Existing enterprise MySQL infrastructure, AWS RDS / Aurora MySQL</td><td><code>adapter = "mysql"<br>url = "mysql://user:pass@host:3306/db"<br>pool_size = 20</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="database-switcher">Database Engine Switcher & Live Hot-Swapping</h3>
+    <p>NANDI provides both a visual Studio switcher at <code>/studio/settings</code> and automated management endpoints to test connectivity and migrate between database engines with zero code changes.</p>
+
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+      <pre><code># 1. Test database connectivity and latency (Live Ping)
+curl -X POST http://localhost:8090/api/v1/system/database/test \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ADMIN_JWT" \
+  -d '{
+    "adapter": "postgres",
+    "url": "postgresql://postgres:secret@localhost:5432/nandi_db"
+  }'
+
+# Response:
+# {
+#   "ok": true,
+#   "adapter": "postgres",
+#   "latency_ms": 4,
+#   "version": "PostgreSQL 16.2 on aarch64-apple-darwin",
+#   "server_time": "2026-10-22T08:14:12.000Z"
+# }
+
+# 2. Hot-swap active database engine with live schema & data migration
+curl -X POST http://localhost:8090/api/v1/system/database/switch \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ADMIN_JWT" \
+  -d '{
+    "adapter": "mysql",
+    "url": "mysql://root:secret@127.0.0.1:3306/nandi_db",
+    "migrate_data": true
+  }'
+
+# Response:
+# {
+#   "ok": true,
+#   "message": "Database switched to mysql successfully",
+#   "migrated_tables": ["donor", "blood_inventory", "audit_log", "users"]
+# }</code></pre>
+    </div>
+
+    <h3>BaseRepository API</h3>
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">repo.create(data)</span></td><td>data: Partial&lt;T&gt;</td><td><span class="type-badge">Promise&lt;T&gt;</span></td><td>Insert a new record. Auto-sets id, created_at, created_by from context</td></tr><tr><td><span class="method-badge">repo.findById(id)</span></td><td>id: string</td><td><span class="type-badge">Promise&lt;T | null&gt;</span></td><td>Fetch a single record by primary key</td></tr><tr><td><span class="method-badge">repo.find(filters, options)</span></td><td>filters: Filters&lt;T&gt;, options?: FindOptions</td><td><span class="type-badge">Promise&lt;T[]&gt;</span></td><td>Fetch many records with filtering, sorting, and keyset pagination</td></tr><tr><td><span class="method-badge">repo.update(id, data, ctx)</span></td><td>id: string, data: Partial&lt;T&gt;, ctx: RequestContext</td><td><span class="type-badge">Promise&lt;T&gt;</span></td><td>Update a record. Respects DocStatus — throws if Submitted</td></tr><tr><td><span class="method-badge">repo.delete(id, ctx)</span></td><td>id: string, ctx: RequestContext</td><td><span class="type-badge">Promise&lt;void&gt;</span></td><td>Soft-delete a record (sets deleted_at). Hard-delete only for System Administrator</td></tr><tr><td><span class="method-badge">repo.count(filters)</span></td><td>filters: Filters&lt;T&gt;</td><td><span class="type-badge">Promise&lt;number&gt;</span></td><td>Count records matching filters. Uses INDEX for efficiency</td></tr><tr><td><span class="method-badge">repo.stream(filters, options)</span></td><td>filters: Filters&lt;T&gt;, options?: StreamOptions</td><td><span class="type-badge">AsyncIterable&lt;T&gt;</span></td><td>Stream records one at a time. Does not load all into memory</td></tr><tr><td><span class="method-badge">repo.bulkInsert(rows)</span></td><td>rows: T[]</td><td><span class="type-badge">Promise&lt;void&gt;</span></td><td>Batch insert with a single transaction. Much faster than looping repo.create()</td></tr></tbody></table></div>
+
+    <h3 id="keyset">Keyset Pagination — How It Works</h3>
+    <p>Traditional <code>OFFSET</code> pagination gets slower as offset increases. Keyset pagination uses the last-seen value as a cursor — consistent O(1) performance regardless of page depth.</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>// Page 1 — no cursor
+const page1 = await donorRepo.find(
+  { blood_group: 'O+', status: 1 },
+  { limit: 25, orderBy: 'created_at', order: 'desc' }
+);
+
+// Page 2 — pass the last record's cursor value
+const lastItem = page1[page1.length - 1];
+const page2 = await donorRepo.find(
+  { blood_group: 'O+', status: 1 },
+  {
+    limit: 25,
+    orderBy: 'created_at',
+    order: 'desc',
+    cursor: lastItem.created_at,  // ← keyset cursor
+  }
+);
+// SQL generated:
+// SELECT * FROM donor
+// WHERE blood_group = 'O+' AND status = 1
+//   AND created_at < '2024-11-15T09:30:00Z'  ← no OFFSET
+// ORDER BY created_at DESC LIMIT 25</code></pre>
+    </div>
+
+    <h3 id="streaming">Streaming Large Datasets</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>// Export all 50,000 donors to CSV without loading all into memory
+const csvStream = fs.createWriteStream('donors_export.csv');
+csvStream.write('id,name,blood_group,status\n');
+
+for await (const donor of donorRepo.stream({ status: 1 })) {
+  csvStream.write(`${donor.id},${donor.full_name},${donor.blood_group},Submitted\n`);
+}
+csvStream.end();</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="appsec" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Storage & Security › AppSec</div>
+  <h2>13. AppSec — SSRF Protection & Formula AST Sandbox</h2>
+  
+    <p>NANDI ships two enterprise-grade security modules that protect against the most common server-side attacks in business applications.</p>
+
+    <h3 id="ssrf">SSRF Guard (core/notifications/ssrf.ts)</h3>
+    <p><strong>Server-Side Request Forgery (SSRF)</strong> attacks trick the server into making requests to internal network resources. NANDI's SSRF guard blocks all internal/private IP ranges before any HTTP request is made.</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { safeFetch } from '@nandi/security/ssrf';
+
+// Safe external HTTP call (SSRF-protected)
+const response = await safeFetch('https://api.example.com/data', {
+  method: 'POST',
+  body: JSON.stringify({ key: 'value' }),
+});
+
+// These will all be BLOCKED by SSRF guard:
+// await safeFetch('http://169.254.169.254/latest/meta-data/');  // AWS metadata
+// await safeFetch('http://10.0.0.1/admin');    // RFC 1918 private range
+// await safeFetch('http://localhost:5432');     // Loopback
+// await safeFetch('http://[::1]:6379');         // IPv6 loopback
+// await safeFetch('http://0x7f000001');         // Hex-encoded 127.0.0.1</code></pre>
+    </div>
+
+    <h3>Blocked IP Ranges</h3>
+    <ul>
+      <li>Loopback: <code>127.0.0.0/8</code>, <code>::1</code></li>
+      <li>Private RFC 1918: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></li>
+      <li>Link-local: <code>169.254.0.0/16</code> (AWS/GCP metadata endpoint)</li>
+      <li>IPv6 ULA: <code>fc00::/7</code></li>
+      <li>IPv6-mapped IPv4: <code>::ffff:0:0/96</code></li>
+      <li>Hex, octal, and dword-encoded IPs</li>
+      <li>DNS rebinding: IP is re-validated <strong>at connection time</strong>, not just at hostname resolution</li>
+    </ul>
+
+    <h3 id="ast">Formula AST Sandbox (core/schema/formula.ts)</h3>
+    <p>Computed fields can use user-defined formulas. The formula engine parses expressions into an AST and executes them in a sandboxed environment with strict resource limits.</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { evaluateFormula } from '@nandi/schema/formula';
+
+// Safe formula evaluation
+const result = evaluateFormula(
+  'weight_kg * 0.55',           // Formula string
+  { weight_kg: '65.5' },        // Variables
+  { timeoutMs: 100, maxSteps: 1000 }  // Resource limits
+);
+// → '36.025'
+
+// These formulas are blocked by the AST sandbox:
+// 'process.exit(1)'            // No global access
+// '__proto__.polluted = true'  // No prototype access
+// 'while(true){}'              // Step budget exceeded → timeout
+// 'constructor.constructor("return process")()' // Blocked</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="auth-rbac" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Storage & Security › Auth</div>
+  <h2>14. Auth + RBAC — 5-Tier Role System</h2>
+  
+    <p>NANDI implements a complete authentication and authorization stack in <code>core/auth/</code> using JWT tokens, Argon2 password hashing, and a 5-tier role-based access control system.</p>
+
+    <h3 id="five-tiers">The 5 RBAC Roles</h3>
+    <div class="table-wrapper">
+    <table class="ref-table">
+      <thead><tr><th>Role</th><th>Level</th><th>What They Can Do</th></tr></thead>
+      <tbody>
+        <tr><td><strong>System Administrator</strong></td><td>5 (highest)</td><td>Full access: users, roles, settings, backup, delete, all entities. Can bypass workflow checks.</td></tr>
+        <tr><td><strong>Manager</strong></td><td>4</td><td>Submit and cancel documents. Approve workflows. View all records. Cannot manage users.</td></tr>
+        <tr><td><strong>User</strong></td><td>3</td><td>Create, read, and update Draft documents within their assigned modules.</td></tr>
+        <tr><td><strong>Read Only</strong></td><td>2</td><td>View records only. No create/edit/submit/cancel operations.</td></tr>
+        <tr><td><strong>Guest</strong></td><td>1 (lowest)</td><td>Public endpoints only. Cannot access Studio or any entity data.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Auth Service API</h3>
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">authService.login(email, password)</span></td><td>email: string, password: string</td><td><span class="type-badge">Promise&lt;{token, user}&gt;</span></td><td>Validates credentials using Argon2. Returns JWT + session. Rate-limited to 5 attempts/min.</td></tr><tr><td><span class="method-badge">authService.logout(token)</span></td><td>token: string</td><td><span class="type-badge">Promise&lt;void&gt;</span></td><td>Invalidates the JWT and destroys the server-side session</td></tr><tr><td><span class="method-badge">authService.createUser(data)</span></td><td>data: CreateUserDto</td><td><span class="type-badge">Promise&lt;User&gt;</span></td><td>Creates a new user. Password is hashed with Argon2id before storage. Plain text never stored.</td></tr><tr><td><span class="method-badge">authService.changePassword(userId, old, new)</span></td><td>userId, oldPw, newPw: string</td><td><span class="type-badge">Promise&lt;void&gt;</span></td><td>Changes password. Old password verified first. Timing-safe comparison.</td></tr><tr><td><span class="method-badge">authService.verifyToken(token)</span></td><td>token: string</td><td><span class="type-badge">Promise&lt;JwtPayload&gt;</span></td><td>Validates JWT signature, expiry, and checks against revocation list</td></tr><tr><td><span class="method-badge">requireRole(role)</span></td><td>role: RoleName</td><td><span class="type-badge">Middleware</span></td><td>Express-compatible middleware. Returns 401 if unauthenticated, 403 if insufficient role</td></tr><tr><td><span class="method-badge">requireDocTypePermission(dt, action)</span></td><td>doctype: string, action: Permission</td><td><span class="type-badge">Middleware</span></td><td>Checks per-DocType permission for read/write/submit/cancel</td></tr></tbody></table></div>
+
+    <h3>JWT Structure</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">json</span><button class="copy-button">Copy</button></div>
+      <pre><code>{
+  "sub": "user_01HQZXYZ",
+  "email": "admin@hospital.in",
+  "role": "System Administrator",
+  "roleLevel": 5,
+  "sessionId": "sess_01HRB...",
+  "iat": 1700000000,
+  "exp": 1700086400
+}
+// Signed with HS256 using your app.secret
+// Expiry: 24 hours (configurable in app.conf)</code></pre>
+    </div>
+
+    <h3 id="customer-otp">Customer Phone & Email OTP Authentication Engine</h3>
+    <p>For modern customer, patient, member, or donor mobile applications, NANDI includes a dedicated, passwordless <strong>OTP Authentication Engine</strong>. It handles cryptographically secure code generation, single-use verification, sliding-window rate limits, and 30-day customer JWT session tokens.</p>
+
+    <div class="table-wrapper">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Feature</th><th>Implementation Details</th><th>Security Guarantee</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Cryptographic OTP</strong></td><td>6-digit numeric token generated via <code>crypto.randomInt()</code></td><td>1,000,000 possible permutations; never predictable</td></tr>
+          <tr><td><strong>Target Channels</strong></td><td>SMS (via MSG91, Twilio, Fast2SMS) or transactional Email</td><td>E.164 phone normalization & RFC 5322 email validation</td></tr>
+          <tr><td><strong>Cooldown Window</strong></td><td>60 seconds per target between consecutive dispatch requests</td><td>Prevents SMS flooding and provider cost abuse</td></tr>
+          <tr><td><strong>Sliding Rate Limit</strong></td><td>Maximum 5 OTP requests per target per 60-minute window</td><td>Stops credential stuffing and brute-force harassment</td></tr>
+          <tr><td><strong>Replay Protection</strong></td><td>Token invalidated immediately upon first verification or after 10 min</td><td>Zero replay risk; timing-safe string comparison</td></tr>
+          <tr><td><strong>Auto-Provisioning</strong></td><td>Auto-creates <code>User</code> record with <code>role: "Customer"</code> on first verify</td><td>Instant frictionless onboarding for mobile apps</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>OTP Endpoints & Usage</h4>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+      <pre><code># 1. Dispatch OTP via configured SMS Gateway
+curl -X POST http://localhost:8090/api/v1/auth/otp/send \
+  -H "Content-Type: application/json" \
+  -d '{"target": "+919876543210", "type": "sms"}'
+
+# Response:
+# {"ok": true, "message": "OTP sent successfully to +919876543210", "cooldown_seconds": 60}
+
+# 2. Verify OTP & Obtain 30-Day Customer JWT Session
+curl -X POST http://localhost:8090/api/v1/auth/otp/verify \
+  -H "Content-Type: application/json" \
+  -d '{"target": "+919876543210", "otp": "592814"}'
+
+# Response:
+# {
+#   "ok": true,
+#   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+#   "user": {
+#     "id": "usr_01HQ...",
+#     "phone": "+919876543210",
+#     "role": "Customer",
+#     "role_level": 1
+#   }
+# }</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="dpdp" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Storage & Security › Privacy</div>
+  <h2>15. Privacy & DPDP Compliance (Outbox + PII)</h2>
+  
+    <p>NANDI provides tools for compliance with India's <strong>Digital Personal Data Protection Act (DPDP) 2023</strong> and general GDPR-style data privacy requirements.</p>
+
+    <h3>PII Field Marking</h3>
+    <p>Mark any field as PII in your entity definition:</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>fields: [
+  { name: 'phone',   type: FieldType.String, pii: true },  // Masked in logs
+  { name: 'address', type: FieldType.Text,   pii: true },  // Redacted on erasure
+  { name: 'aadhaar', type: FieldType.String, pii: true, pseudonymize: true },
+]</code></pre>
+    </div>
+
+    <h3>Right to Erasure (DPDP Section 12)</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { eraseSubjectData } from '@nandi/privacy/redaction';
+
+// Pseudonymize/mask all PII for a data subject
+await eraseSubjectData({
+  subjectId: donor.id,
+  entity: 'Donor',
+  reason: 'DPDP withdrawal of consent',
+  requestedBy: ctx.user.id,
+});
+// → All PII fields replaced with '[ERASED]' or pseudonym tokens
+// → Erasure event logged in outbox_events for audit trail
+// → Related records (audit_logs) have PII scrubbed, FK integrity maintained</code></pre>
+    </div>
+
+    <h3>Outbox Pattern for Reliable Events</h3>
+    <p>The Outbox pattern ensures that domain events (like "donor registered", "bag dispatched") are reliably published even if the downstream system is temporarily unavailable:</p>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { outbox } from '@nandi/privacy/outbox';
+
+// Publish an event atomically with the main transaction
+await db.transaction(async (trx) => {
+  const donor = await donorRepo.create(data, { trx });
+  await outbox.publish({
+    eventType: 'donor.registered',
+    payload: { donorId: donor.id, bloodGroup: donor.blood_group },
+    trx,  // Same transaction — guaranteed delivery
+  });
+});</code></pre>
+    </div>
+  
+</section>
+
+  
+<section id="audit" class="doc-section">
+  <div class="breadcrumb-bar"><a href="/">Home</a> › Storage & Security › Audit</div>
+  <h2>16. Audit Trail & Time-Travel Queries</h2>
+  
+    <p>NANDI's audit trail records <strong>every change</strong> to every field of every document, with the before/after values, the user who made the change, and a precise timestamp. The time-travel API lets you query what any record looked like at any point in the past.</p>
+
+    <h3>What Gets Audited</h3>
+    <ul>
+      <li>Every field-level change (before value, after value)</li>
+      <li>DocStatus transitions (Draft → Submitted, etc.)</li>
+      <li>Workflow state transitions</li>
+      <li>Login / logout events</li>
+      <li>Permission changes</li>
+      <li>Backup creation and restoration</li>
+      <li>DPDP erasure requests</li>
+    </ul>
+
+    <div class="table-wrapper"><table class="ref-table"><thead><tr><th>Method Signature</th><th>Parameters</th><th>Return Type</th><th>Description</th></tr></thead><tbody><tr><td><span class="method-badge">auditTrail.getHistory(entity, id)</span></td><td>entity: string, id: string</td><td><span class="type-badge">Promise&lt;AuditEvent[]&gt;</span></td><td>Returns full change history for a record in reverse chronological order</td></tr><tr><td><span class="method-badge">auditTrail.getDiff(entity, id, v1, v2)</span></td><td>entity, id, v1: number, v2: number</td><td><span class="type-badge">Promise&lt;FieldDiff[]&gt;</span></td><td>Computes field-by-field diff between two versions of a record</td></tr><tr><td><span class="method-badge">auditTrail.asOf(entity, id, timestamp)</span></td><td>entity, id: string, timestamp: Date</td><td><span class="type-badge">Promise&lt;T&gt;</span></td><td>Time-travel: reconstructs the record as it was at a specific timestamp</td></tr><tr><td><span class="method-badge">auditTrail.getByUser(userId, range)</span></td><td>userId: string, range: DateRange</td><td><span class="type-badge">Promise&lt;AuditEvent[]&gt;</span></td><td>All changes made by a specific user in a date range. Useful for compliance audits</td></tr></tbody></table></div>
+
+    <h3>Time-Travel Query Example</h3>
+    <div class="code-wrapper">
+      <div class="code-header"><span class="code-lang">typescript</span><button class="copy-button">Copy</button></div>
+      <pre><code>import { auditTrail } from '@nandi/audit';
+
+// What did BloodBag BB-2024-001 look like on 1st November 2024?
+const historicBag = await auditTrail.asOf(
+  'BloodBag',
+  'BB-2024-001',
+  new Date('2024-11-01T12:00:00Z')
+);
+console.log(historicBag.workflow_state);
+// → 'Screening' (it was not yet 'Cleared' on that date)</code></pre>
+    </div>
+
+    <div class="alert-box" style="background:#f3e8ff;color:#6b21a8;border-left:4px solid #9333ea;padding:1rem 1.25rem;border-radius:0 var(--radius-md) var(--radius-md) 0;margin:1.25rem 0;">
+    <strong>🔑 Important</strong><br>Audit records are <strong>append-only</strong>. Even a System Administrator cannot delete audit log entries. The <code>audit_logs</code> table has a DDL trigger that blocks DELETE statements.
+  </div>
+
+  <h3 id="merkle-vault">Cryptographic Merkle-Chain Audit Vault & Tamper Detection</h3>
+  <p>To satisfy banking, healthcare (FDA 21 CFR Part 11), and government compliance, NANDI links every audit event into an immutable <strong>cryptographic hash chain</strong>:</p>
+
+  $$\text{Hash}_n = \text{SHA-256}(\text{prev\_hash} \,\|\, \text{id} \,\|\, \text{entity} \,\|\, \text{record\_id} \,\|\, \text{action} \,\|\, \text{changes} \,\|\, \text{timestamp})$$
+
+  <p>The genesis record initiates the chain with 64 zeros (<code>0000...0000</code>). Any out-of-band database update (such as a DBA directly executing <code>UPDATE audit_logs SET ...</code>) immediately corrupts the mathematical digest and is flagged by the verification engine.</p>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="code-lang">bash</span><button class="copy-button">Copy</button></div>
+    <pre><code># Verify cryptographic integrity of entire audit vault
+curl http://localhost:8090/api/v1/system/audit/verify \
+  -H "Authorization: Bearer ADMIN_JWT"
+
+# Response when verified:
+# {
+#   "status": "valid",
+#   "verified": true,
+#   "total_checked": 1420,
+#   "genesis_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+#   "latest_hash": "a4b830e4df9108a792c..."
+# }
+
+# Response if database was directly tampered with:
+# {
+#   "status": "tampered",
+#   "verified": false,
+#   "total_checked": 412,
+#   "broken_at": {
+#     "id": "aud_01HQ...",
+#     "entity": "Donor",
+#     "record_id": "donor_001",
+#     "reason": "Data tampering detected: record hash does not match recalculated SHA-256 digest."
+#   }
+# }</code></pre>
+  </div>
+  
+</section>
+
+  <div class="page-nav-footer">
+    <a href="/entities-ui" class="page-nav-link">
+      <span class="page-nav-dir">← Previous</span>
+      <span class="page-nav-title">Entities & UI</span>
+    </a>
+    <a href="/async-realtime" class="page-nav-link" style="text-align:right">
+      <span class="page-nav-dir">Next →</span>
+      <span class="page-nav-title">Async & Realtime</span>
+    </a>
+  </div>
+</div>
+  
+<aside class="docs-toc">
+  <div class="toc-title">On this page</div>
+  <a href="#database" class="toc-link">12. Database & Adapters</a>
+  <a href="#database-switcher" class="toc-link toc-h3">DB Engine Switcher</a>
+  <a href="#keyset" class="toc-link toc-h3">Keyset Pagination</a>
+  <a href="#streaming" class="toc-link toc-h3">Streaming</a>
+  <a href="#appsec" class="toc-link">13. AppSec</a>
+  <a href="#ssrf" class="toc-link toc-h3">SSRF Guard</a>
+  <a href="#ast" class="toc-link toc-h3">Formula AST</a>
+  <a href="#auth-rbac" class="toc-link">14. Auth + RBAC</a>
+  <a href="#five-tiers" class="toc-link toc-h3">5-Tier Roles</a>
+  <a href="#customer-otp" class="toc-link toc-h3">Customer OTP Auth</a>
+  <a href="#dpdp" class="toc-link">15. Privacy & DPDP</a>
+  <a href="#audit" class="toc-link">16. Audit Trail</a>
+  <a href="#merkle-vault" class="toc-link toc-h3">Merkle Audit Vault</a>
+</aside>
+</div>
+
+<footer style="background:var(--bg-secondary);border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+  <div style="max-width:640px;margin:0 auto;">
+    <strong style="color:var(--text-primary);">NANDI Framework</strong> v2.0 &nbsp;·&nbsp;
+    TypeScript &nbsp;·&nbsp; Node.js Native &nbsp;·&nbsp; SQLite / PostgreSQL / MySQL &nbsp;·&nbsp;
+    <a href="http://localhost:8090" target="_blank" style="color:var(--nandi-blue);">Blood Bank Demo ↗</a> &nbsp;·&nbsp;
+    <a href="http://localhost:8090/api/v1/openapi.json" target="_blank" style="color:var(--nandi-blue);">OpenAPI ↗</a>
+    <br><br>
+    Open Source under the <strong>MIT License</strong>. Built with minimal core dependencies (zod only; database drivers optional).
+  </div>
+</footer>
+
+<script src="/app.js"></script>
+<script>
+// Multi-page active sidebar link
+(function(){
+  document.querySelectorAll('.sidebar-link').forEach(function(link){
+    if(link.getAttribute('href') === window.location.hash || link.getAttribute('href') === window.location.pathname+window.location.hash) {
+      link.classList.add('active');
+    }
+  });
+  // Logo theme sync
+  const stored = localStorage.getItem('nandi_docs_theme') || (window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const logo = document.getElementById('brand-logo');
+  if(logo) logo.src = stored==='dark'?'/assets/logo-dark.jpg':'/assets/logo-light.jpg';
+})();
+</script>
+</body>
+</html>

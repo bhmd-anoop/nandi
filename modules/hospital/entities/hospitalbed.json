@@ -1,0 +1,42 @@
+{
+  "entity": "HospitalBed",
+  "label": "Hospital Bed",
+  "module": "hospital",
+  "table_name": "hospital_beds",
+  "settings": {
+    "soft_delete": true,
+    "optimistic_locking": true
+  },
+  "fields": [
+    {
+      "key": "bed_number",
+      "label": "Bed Number",
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    {
+      "key": "ward",
+      "label": "Ward Name",
+      "type": "select",
+      "options": [
+        "ICU",
+        "General",
+        "Emergency"
+      ],
+      "default": "General"
+    },
+    {
+      "key": "daily_rate",
+      "label": "Daily Rate (₹)",
+      "type": "currency",
+      "required": true
+    },
+    {
+      "key": "is_occupied",
+      "label": "Occupied Flag",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "entity": "EmptyBag",
+  "label": "Empty Blood Bag Stock",
+  "module": "blood_bank",
+  "table_name": "empty_bags",
+  "fields": [
+    { "key": "bag_type", "label": "Bag Type", "type": "select", "options": ["SB", "DB", "TB", "QB"], "required": true },
+    { "key": "lot_number", "label": "Manufacturer Lot Number", "type": "string", "required": true },
+    { "key": "manufacturer", "label": "Manufacturer", "type": "string" },
+    { "key": "capacity_ml", "label": "Bag Capacity (mL)", "type": "number", "default": 450 },
+    { "key": "anticoagulant", "label": "Anticoagulant Solution", "type": "select", "options": ["CPDA-1", "CPD-SAGM"], "default": "CPDA-1" },
+    { "key": "quantity", "label": "Available Quantity", "type": "number", "required": true, "min": 0 },
+    { "key": "expiry_date", "label": "Bag Expiry Date", "type": "date", "required": true },
+    { "key": "entry_date", "label": "Stock Entry Date", "type": "date", "required": true }
+  ]
+}
